@@ -212,10 +212,21 @@ python -m reqcheck docs/requirements.pdf reports/report.md     # прогон у
 
 Мы студенты **Казахстанско-Британского технического университета (КБТУ)**, Алматы.
 
-| Участник | |
-| :--- | :--- |
-| **Радмир Асимжанов** | [@asimzhanovvv](https://github.com/asimzhanovvv) |
-| **Бахыт Асан** | |
-| **Нижат Есуджанов** | |
+<table>
+  <tr>
+    <td align="center" width="200">
+      <a href="https://github.com/asimzhanovvv"><img src="https://github.com/asimzhanovvv.png?size=160" width="96" height="96" alt="Радмир Асимжанов"><br><b>Радмир Асимжанов</b></a><br>
+      <sub><a href="https://github.com/asimzhanovvv">@asimzhanovvv</a></sub>
+    </td>
+    <td align="center" width="200">
+      <a href="https://github.com/Assan-Bakhyt"><img src="https://github.com/Assan-Bakhyt.png?size=160" width="96" height="96" alt="Бахыт Асан"><br><b>Бахыт Асан</b></a><br>
+      <sub><a href="https://github.com/Assan-Bakhyt">@Assan-Bakhyt</a></sub>
+    </td>
+    <td align="center" width="200">
+      <a href="https://github.com/Nizhatt"><img src="https://github.com/Nizhatt.png?size=160" width="96" height="96" alt="Нижат Юсупжанов"><br><b>Нижат Юсупжанов</b></a><br>
+      <sub><a href="https://github.com/Nizhatt">@Nizhatt</a></sub>
+    </td>
+  </tr>
+</table>
 
 <p align="center"><sub>BCC-HUB × MNU Agent Challenge 2026 · КБТУ</sub></p>
