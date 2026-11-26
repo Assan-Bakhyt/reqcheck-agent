@@ -1,0 +1,4295 @@
+{
+ "passport": {
+  "document": "Уведомление о расходах по карте",
+  "file": "requirements.md",
+  "date": "26.11.2026 21:33",
+  "model": "qwen/qwen3.8-omni-flash",
+  "provider": "OpenRouter",
+  "agent": "v1.0.0 (без git)",
+  "mode": "пайплайн",
+  "duration": 357.3,
+  "llm_calls": 81,
+  "tokens": 545275,
+  "demo": false,
+  "failed_calls": 0,
+  "cached_calls": 0,
+  "warnings": [],
+  "raw_findings": 113,
+  "settings": "температура 0.0, seed 7, рассуждения low"
+ },
+ "verdict": {
+  "level": "no",
+  "label": "Начинать разработку и тестирование нельзя",
+  "reason": "Критичных дефектов: 5. По ним разработчики и тестировщики не смогут однозначно понять, что делать и как проверять. Сначала исправьте их и ответьте на критичные вопросы ниже."
+ },
+ "summary": {
+  "requirements": 66,
+  "with_doc_id": 10,
+  "findings": 53,
+  "by_severity": {
+   "критичная": 5,
+   "высокая": 23,
+   "средняя": 22,
+   "низкая": 3
+  },
+  "by_category": {
+   "противоречивые": 5,
+   "неполные": 21,
+   "неоднозначные": 10,
+   "прочие": 3,
+   "непроверяемые": 9,
+   "трассируемость и оформление": 5
+  },
+  "questions": 15,
+  "dropped": 2,
+  "reqs_with_issues": 31,
+  "unchecked": 0,
+  "questions_defect": 12,
+  "questions_gap": 3
+ },
+ "requirements": [
+  {
+   "id": "REQ-01",
+   "doc_id": null,
+   "assigned_id": "ЦЕЛЬ-1",
+   "part": null,
+   "type": "бизнес-цель",
+   "section": "Часть A. Новый функционал > Цели",
+   "line": 23,
+   "summary": "Клиент узнаёт о достижении бюджета в момент покупки",
+   "quote": "Дать клиенту возможность узнать о достижении личного бюджета в момент покупки.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-02",
+   "doc_id": null,
+   "assigned_id": "АРХ-1",
+   "part": "1/2",
+   "type": "архитектура",
+   "section": "Часть A. Новый функционал > Архитектура решения",
+   "line": 26,
+   "summary": "Мобильное приложение обращается к сервису настроек",
+   "quote": "Мобильное приложение → сервис настроек.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-03",
+   "doc_id": null,
+   "assigned_id": "АРХ-2",
+   "part": "2/2",
+   "type": "архитектура",
+   "section": "Часть A. Новый функционал > Архитектура решения",
+   "line": 26,
+   "summary": "Процессинг ведёт учёт расходов и отправляет push",
+   "quote": "Карточный процессинг → учёт расходов → сервис push.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-04",
+   "doc_id": null,
+   "assigned_id": "UI-1",
+   "part": "1/3",
+   "type": "интерфейс",
+   "section": "Часть A. Новый функционал > Дизайн процесса UI",
+   "line": 29,
+   "summary": "Путь навигации: Карты → Расходы → Уведомления",
+   "quote": "Карты → Расходы → Уведомления.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-05",
+   "doc_id": null,
+   "assigned_id": "UI-2",
+   "part": "2/3",
+   "type": "интерфейс",
+   "section": "Часть A. Новый функционал > Дизайн процесса UI",
+   "line": 29,
+   "summary": "Экран содержит переключатель, поле порога, сумму и кнопку",
+   "quote": "На экране видны переключатель, поле «Порог, ₸», сумма за месяц и кнопка «Сохранить».",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-06",
+   "doc_id": null,
+   "assigned_id": "UI-3",
+   "part": "3/3",
+   "type": "интерфейс",
+   "section": "Часть A. Новый функционал > Дизайн процесса UI",
+   "line": 29,
+   "summary": "Сообщение об ошибке ввода появляется под полем",
+   "quote": "При ошибке ввода сообщение появляется под полем.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-07",
+   "doc_id": null,
+   "assigned_id": "ПРЦ-1",
+   "part": null,
+   "type": "процесс",
+   "section": "Часть A. Новый функционал > Требования к изменениям > BPMN схема процесса",
+   "line": 34,
+   "summary": "BPMN: покупка → пересчёт → проверка порога → push",
+   "quote": "Проведение покупки → пересчёт расходов → проверка порога → при достижении отправка push → завершение.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-08",
+   "doc_id": "Ф-1",
+   "assigned_id": null,
+   "part": "1/2",
+   "type": "функциональное",
+   "section": "Часть A. Новый функционал > Требования к изменениям > Функциональные требования",
+   "line": 37,
+   "summary": "Порог — целое число от 1000 до 1000000 ₸ для активной KZT-карты",
+   "quote": "Держатель активной карты KZT задаёт целый порог от 1 000 до 1 000 000 ₸ включительно.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-09",
+   "doc_id": "Ф-1",
+   "assigned_id": null,
+   "part": "2/2",
+   "type": "функциональное",
+   "section": "Часть A. Новый функционал > Требования к изменениям > Функциональные требования",
+   "line": 37,
+   "summary": "По умолчанию уведомление выключено",
+   "quote": "По умолчанию уведомление выключено.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-10",
+   "doc_id": "Ф-2",
+   "assigned_id": null,
+   "part": "1/4",
+   "type": "функциональное",
+   "section": "Часть A. Новый функционал > Требования к изменениям > Функциональные требования",
+   "line": 38,
+   "summary": "Месяц определяется по дате покупки в Алматы",
+   "quote": "Месяц определяется по дате совершения покупки в Алматы.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-11",
+   "doc_id": "Ф-2",
+   "assigned_id": null,
+   "part": "2/4",
+   "type": "функциональное",
+   "section": "Часть A. Новый функционал > Требования к изменениям > Функциональные требования",
+   "line": 38,
+   "summary": "В расходы входят проведённые покупки",
+   "quote": "В расходы входят проведённые покупки.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-12",
+   "doc_id": "Ф-2",
+   "assigned_id": null,
+   "part": "3/4",
+   "type": "функциональное",
+   "section": "Часть A. Новый функционал > Требования к изменениям > Функциональные требования",
+   "line": 38,
+   "summary": "Возврат уменьшает расходы месяца исходной покупки",
+   "quote": "Возврат уменьшает расходы месяца исходной покупки.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-13",
+   "doc_id": "Ф-2",
+   "assigned_id": null,
+   "part": "4/4",
+   "type": "функциональное",
+   "section": "Часть A. Новый функционал > Требования к изменениям > Функциональные требования",
+   "line": 38,
+   "summary": "Переводы и снятие наличных исключаются из расходов",
+   "quote": "Переводы и снятие наличных исключаются.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-14",
+   "doc_id": "Ф-3",
+   "assigned_id": null,
+   "part": "1/2",
+   "type": "функциональное",
+   "section": "Часть A. Новый функционал > Требования к изменениям > Функциональные требования",
+   "line": 39,
+   "summary": "Push при переходе расходов от ниже порога к ≥ порога",
+   "quote": "Когда расходы переходят от суммы ниже порога к сумме, равной порогу или выше, клиент получает push.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-15",
+   "doc_id": "Ф-3",
+   "assigned_id": null,
+   "part": "2/2",
+   "type": "функциональное",
+   "section": "Часть A. Новый функционал > Требования к изменениям > Функциональные требования",
+   "line": 39,
+   "summary": "Максимум один push на карту за календарный месяц",
+   "quote": "На карту приходится максимум один такой push за календарный месяц.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-16",
+   "doc_id": "Ф-4",
+   "assigned_id": null,
+   "part": "1/2",
+   "type": "функциональное",
+   "section": "Часть A. Новый функционал > Требования к изменениям > Функциональные требования",
+   "line": 40,
+   "summary": "При изменении порога накопленная сумма сохраняется",
+   "quote": "При изменении порога накопленная сумма сохраняется.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-17",
+   "doc_id": "Ф-4",
+   "assigned_id": null,
+   "part": "2/2",
+   "type": "функциональное",
+   "section": "Часть A. Новый функционал > Требования к изменениям > Функциональные требования",
+   "line": 40,
+   "summary": "Следующее достижение нового порога вызывает push независимо от истории",
+   "quote": "Если она ниже нового порога, следующее достижение вызывает push независимо от истории предыдущей настройки.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-18",
+   "doc_id": null,
+   "assigned_id": "ИНТ-1",
+   "part": "1/3",
+   "type": "интеграция",
+   "section": "Часть A. Новый функционал > Sequence Diagram",
+   "line": 43,
+   "summary": "Процессинг сообщает сервису расходов о проведённой покупке",
+   "quote": "Процессинг → сервис расходов: проведена покупка.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-19",
+   "doc_id": null,
+   "assigned_id": "ИНТ-2",
+   "part": "2/3",
+   "type": "интеграция",
+   "section": "Часть A. Новый функционал > Sequence Diagram",
+   "line": 43,
+   "summary": "Сервис расходов запрашивает порог карты в настройках",
+   "quote": "Сервис расходов → настройки: получить порог карты.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-20",
+   "doc_id": null,
+   "assigned_id": "ИНТ-3",
+   "part": "3/3",
+   "type": "интеграция",
+   "section": "Часть A. Новый функционал > Sequence Diagram",
+   "line": 43,
+   "summary": "Сервис расходов передаёт 4 цифры карты и сумму в push",
+   "quote": "Сервис расходов → push: передать последние четыре цифры карты и сумму при достижении порога.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-21",
+   "doc_id": null,
+   "assigned_id": "НФТ-1",
+   "part": null,
+   "type": "нефункциональное",
+   "section": "Часть A. Новый функционал > Нефункциональные требования",
+   "line": 46,
+   "summary": "Push передаётся на отправку в течение минуты после события",
+   "quote": "Сервис передаёт push на отправку в течение минуты после получения события.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-22",
+   "doc_id": null,
+   "assigned_id": "ДАН-1",
+   "part": null,
+   "type": "данные",
+   "section": "Часть A. Новый функционал > Требования к данным",
+   "line": 49,
+   "summary": "Хранятся ID карты, месяц, ID операции, сумма в тиынах, признак отправки, порог",
+   "quote": "Хранить идентификатор карты, месяц, идентификатор операции, сумму покупки в тиынах, признак отправки и порог в тенге.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-23",
+   "doc_id": null,
+   "assigned_id": "ИНТ-4",
+   "part": "1/2",
+   "type": "интеграция",
+   "section": "Часть A. Новый функционал > Требования к интеграции",
+   "line": 52,
+   "summary": "Приложение читает и сохраняет настройки через REST API дочернего документа",
+   "quote": "Приложение читает и сохраняет настройки через дочерний документ «Уведомление о расходах по карте — REST API».",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-24",
+   "doc_id": null,
+   "assigned_id": "ИНТ-5",
+   "part": "2/2",
+   "type": "интеграция",
+   "section": "Часть A. Новый функционал > Требования к интеграции",
+   "line": 52,
+   "summary": "Повторная доставка события процессинга сохраняет исходный итог",
+   "quote": "Повторная доставка одного события процессинга сохраняет исходный итог.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-25",
+   "doc_id": null,
+   "assigned_id": "ТЕСТ-1",
+   "part": null,
+   "type": "тестирование",
+   "section": "Часть A. Новый функционал > Требования к тестированию > Тестирование требований",
+   "line": 57,
+   "summary": "Раздел тестирования не заполнен (заглушка)",
+   "quote": "заполняются тестировщиками",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-26",
+   "doc_id": null,
+   "assigned_id": "ПК-1",
+   "part": null,
+   "type": "критерий приёмки",
+   "section": "Часть A. Новый функционал > Критерии приемки",
+   "line": 63,
+   "summary": "При достижении порога отправляется один push",
+   "quote": "Расходы 48 500 ₸, порог 50 000 ₸ | Провести покупку на 1 500 ₸ | Итог 50 000 ₸ и один push",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-27",
+   "doc_id": null,
+   "assigned_id": "ПК-2",
+   "part": null,
+   "type": "критерий приёмки",
+   "section": "Часть A. Новый функционал > Критерии приемки",
+   "line": 64,
+   "summary": "Покупка после полуночи попадает в февральский счётчик",
+   "quote": "Покупка 31 января в 23:58 на 4 000 ₸ | Провести 1 февраля в 00:03 по Алматы | Февральский счётчик вырос на 4 000 ₸",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-28",
+   "doc_id": null,
+   "assigned_id": "ПК-3",
+   "part": null,
+   "type": "критерий приёмки",
+   "section": "Часть A. Новый функционал > Критерии приемки",
+   "line": 65,
+   "summary": "Перевод не увеличивает счётчик расходов",
+   "quote": "Расходы 19 900 ₸, порог 20 000 ₸ | Перевести 500 ₸ | Счётчик показывает 19 900 ₸",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-29",
+   "doc_id": null,
+   "assigned_id": "API-1",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Общие параметры",
+   "line": 103,
+   "summary": "Эндпоинт сохраняет порог и читает его",
+   "quote": "Description | Сохранение порога. Функциональные требования: чтение порога",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-30",
+   "doc_id": null,
+   "assigned_id": "API-2",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Общие параметры",
+   "line": 104,
+   "summary": "Метод эндпоинта — GET",
+   "quote": "REST type | GET",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-31",
+   "doc_id": null,
+   "assigned_id": "API-3",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Общие параметры",
+   "line": 105,
+   "summary": "Авторизация Bearer по сессии владельца карты",
+   "quote": "Authorization | Bearer, сессия владельца карты",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-32",
+   "doc_id": null,
+   "assigned_id": "API-4",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Общие параметры",
+   "line": 106,
+   "summary": "Контроллер — AlertsController",
+   "quote": "Controller | AlertsController",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-33",
+   "doc_id": null,
+   "assigned_id": "API-5",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Общие параметры",
+   "line": 108,
+   "summary": "URL эндпоинта в Dev — /alerts/saveLimit",
+   "quote": "Request URL | Dev: /alerts/saveLimit . Prod: —",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-34",
+   "doc_id": null,
+   "assigned_id": "API-6",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Общие параметры",
+   "line": 109,
+   "summary": "Пример запроса с параметрами cardId, amount, enabled",
+   "quote": "CURL | curl -G \"$BASE/alerts/saveLimit\" -H \"Authorization: Bearer $TOKEN\" --data 'cardId=demo-42&amount=50000&enabled=1'",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-35",
+   "doc_id": null,
+   "assigned_id": "API-7",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Логика работы метода",
+   "line": 117,
+   "summary": "Метод проверяет пользовательскую сессию",
+   "quote": "Проверить пользовательскую сессию.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-36",
+   "doc_id": null,
+   "assigned_id": "API-8",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Логика работы метода",
+   "line": 118,
+   "summary": "Метод проверяет принадлежность карты клиенту",
+   "quote": "Проверить принадлежность карты клиенту.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-37",
+   "doc_id": null,
+   "assigned_id": "API-9",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Логика работы метода",
+   "line": 119,
+   "summary": "Метод проверяет сумму и переключатель",
+   "quote": "Проверить сумму и переключатель.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-38",
+   "doc_id": null,
+   "assigned_id": "API-10",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Логика работы метода",
+   "line": 120,
+   "summary": "Заменяет настройку и возвращает результат сохранения",
+   "quote": "Заменить настройку и вернуть результат сохранения.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-39",
+   "doc_id": null,
+   "assigned_id": "API-11",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Логика работы метода",
+   "line": 121,
+   "summary": "При отклонении суммы возвращает прежнее состояние и ERROR",
+   "quote": "При отклонении суммы вернуть прежнее состояние и результат ERROR.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-40",
+   "doc_id": null,
+   "assigned_id": "API-12",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Особые правила",
+   "line": 124,
+   "summary": "Сумма — целое число тенге, границы включены",
+   "quote": "Целое число тенге, обе границы включены.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-41",
+   "doc_id": null,
+   "assigned_id": "API-13",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Особые правила",
+   "line": 125,
+   "summary": "Повторное сохранение заменяет действующую настройку",
+   "quote": "Повторное сохранение заменяет действующую настройку.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-42",
+   "doc_id": null,
+   "assigned_id": "API-14",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Особые правила",
+   "line": 126,
+   "summary": "Изменение порога сохраняет накопленные расходы",
+   "quote": "Изменение порога сохраняет накопленные расходы.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-43",
+   "doc_id": null,
+   "assigned_id": "АРХ-3",
+   "part": null,
+   "type": "архитектура",
+   "section": "Часть B. REST API > Схема",
+   "line": 130,
+   "summary": "Поток: приложение → контроллер → хранилище → контроллер → приложение",
+   "quote": "Приложение → AlertsController → хранилище настроек → AlertsController → приложение.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-44",
+   "doc_id": null,
+   "assigned_id": "API-15",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Параметры запроса > Path-параметры",
+   "line": 136,
+   "summary": "Path-параметры не используются",
+   "quote": "Не используются.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-45",
+   "doc_id": null,
+   "assigned_id": "API-16",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Параметры запроса > Query-параметры",
+   "line": 142,
+   "summary": "cardId: string, 1–64, обязательный, идентификатор карты",
+   "quote": "cardId | string | 1–64 | Да | Карта клиента | Идентификатор карты | cardid",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-46",
+   "doc_id": null,
+   "assigned_id": "API-17",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Параметры запроса > Query-параметры",
+   "line": 143,
+   "summary": "amount: integer 32bit, обязательный, диапазон 1000–1000000",
+   "quote": "amount | integer | 32 bit | Да | 1 000–1 000 000 | Порог в тенге | limitkzt",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-47",
+   "doc_id": null,
+   "assigned_id": "API-18",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Параметры запроса > Query-параметры",
+   "line": 144,
+   "summary": "enabled: integer 1 знак, обязательный, 0 или 1",
+   "quote": "enabled | integer | 1 знак | Да | 0 или 1 | Признак включения | enabled",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-48",
+   "doc_id": null,
+   "assigned_id": "API-19",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Параметры запроса > Request body",
+   "line": 147,
+   "summary": "Content-Type запроса — application/json",
+   "quote": "Content-Type: application/json .",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-49",
+   "doc_id": null,
+   "assigned_id": "API-20",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Параметры запроса > Request body",
+   "line": 148,
+   "summary": "Тело запроса не используется",
+   "quote": "Тело не используется.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-50",
+   "doc_id": null,
+   "assigned_id": "API-21",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Ответ",
+   "line": 151,
+   "summary": "200/201 — успех, 400/401 и далее — неуспех",
+   "quote": "Если результат 200 или 201 — успешный. Если результат 400, 401 и далее — неуспешный.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-51",
+   "doc_id": null,
+   "assigned_id": "API-22",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Ответ",
+   "line": 155,
+   "summary": "result: string, OK или ERROR, исход сохранения",
+   "quote": "result | string | OK / ERROR | Исход сохранения | —",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-52",
+   "doc_id": null,
+   "assigned_id": "API-23",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Ответ",
+   "line": 156,
+   "summary": "amount в ответе: string, при успехе, порог в тенге",
+   "quote": "amount | string | При успехе | Порог в тенге | limitkzt",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-53",
+   "doc_id": null,
+   "assigned_id": "API-24",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Ответ",
+   "line": 157,
+   "summary": "enabled в ответе: string, «0» или «1»",
+   "quote": "enabled | string | «0» или «1» | Признак включения | enabled",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-54",
+   "doc_id": null,
+   "assigned_id": "API-25",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Ответ",
+   "line": 158,
+   "summary": "message в ответе: string, при ошибке, описание ошибки",
+   "quote": "message | string | При ошибке | Описание ошибки | —",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-55",
+   "doc_id": null,
+   "assigned_id": "API-26",
+   "part": "1/2",
+   "type": "API",
+   "section": "Часть B. REST API > Статусы",
+   "line": 162,
+   "summary": "200 — успешное выполнение метода",
+   "quote": "200. Ответ в случае успешного выполнения метода.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-56",
+   "doc_id": null,
+   "assigned_id": "API-27",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Статусы",
+   "line": 163,
+   "summary": "400 — параметры запроса заполнены неверно",
+   "quote": "400. Ответ в случае, если параметры запроса заполнены неверно.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-57",
+   "doc_id": null,
+   "assigned_id": "API-28",
+   "part": "2/2",
+   "type": "API",
+   "section": "Часть B. REST API > Статусы > 200. Successful — Created",
+   "line": 167,
+   "summary": "Пример успешного ответа 200 с result OK",
+   "quote": "{\"result\":\"OK\",\"amount\":\"50000\",\"enabled\":\"1\"}",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-58",
+   "doc_id": null,
+   "assigned_id": "API-29",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Статусы > 200. Successful — Created",
+   "line": 171,
+   "summary": "Пример ответа 200 с result ERROR при отклонении суммы",
+   "quote": "{\"result\":\"ERROR\",\"message\":\"Проверьте сумму\"}",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-59",
+   "doc_id": null,
+   "assigned_id": "API-30",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Статусы > 200. Successful — Created",
+   "line": 174,
+   "summary": "401 — запрос без необходимой авторизации",
+   "quote": "401. Ответ в случае, если запрос выполнен без необходимой авторизации.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-60",
+   "doc_id": null,
+   "assigned_id": "API-31",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Статусы > 200. Successful — Created",
+   "line": 175,
+   "summary": "403 — доступ к ресурсу запрещён",
+   "quote": "403. Ответ в случае, если на указанный ресурс доступ запрещен.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-61",
+   "doc_id": null,
+   "assigned_id": "API-32",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Статусы > 200. Successful — Created",
+   "line": 176,
+   "summary": "500 — внутренняя ошибка сервера",
+   "quote": "500. Ответ в случае, если произошла внутренняя ошибка сервера.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-62",
+   "doc_id": null,
+   "assigned_id": "API-33",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Статусы > 400. Unsuccessful — Bad request",
+   "line": 180,
+   "summary": "Тело ответа 400: сообщение о некорректном запросе",
+   "quote": "{\"message\":\"Некорректный запрос\"}",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-63",
+   "doc_id": null,
+   "assigned_id": "API-34",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Статусы > 401. Unsuccessful — Unauthorized",
+   "line": 185,
+   "summary": "Тело ответа 401: требуется вход",
+   "quote": "{\"message\":\"Требуется вход\"}",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-64",
+   "doc_id": null,
+   "assigned_id": "API-35",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Статусы > 403. Unsuccessful — Forbidden",
+   "line": 189,
+   "summary": "Для чужой карты возвращается 404 как для отсутствующей",
+   "quote": "Для чужой карты возвращается 404, как и для отсутствующей карты.",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-65",
+   "doc_id": null,
+   "assigned_id": "API-36",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Статусы > 403. Unsuccessful — Forbidden",
+   "line": 192,
+   "summary": "Тело ответа 404: карта не найдена",
+   "quote": "{\"message\":\"Карта не найдена\"}",
+   "quote_verified": true
+  },
+  {
+   "id": "REQ-66",
+   "doc_id": null,
+   "assigned_id": "API-37",
+   "part": null,
+   "type": "API",
+   "section": "Часть B. REST API > Статусы > 500. Unsuccessful — Internal server error",
+   "line": 197,
+   "summary": "Тело ответа 500: ошибка сервиса",
+   "quote": "{\"message\":\"Ошибка сервиса\"}",
+   "quote_verified": true
+  }
+ ],
+ "per_requirement": [
+  {
+   "req_id": "REQ-01",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": false,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": false,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [
+    "в момент"
+   ],
+   "hints_resolved": [
+    {
+     "word": "в момент",
+     "is_defect": true,
+     "why": "«В момент покупки» не задаёт измеримого порога: это может означать синхронно, в течение секунд, минут или до конца сессии. Ниже в документе NFR уточняет «в течение минуты», но сама цель не содержит числа, поэтому как самостоятельное утверждение она неоднозначна и непроверяема."
+    }
+   ],
+   "error": null,
+   "finding_fids": [
+    "R-01",
+    "R-02"
+   ]
+  },
+  {
+   "req_id": "REQ-02",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": false,
+    "полное": false,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": false,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-03",
+    "R-04"
+   ]
+  },
+  {
+   "req_id": "REQ-03",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": false,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-05"
+   ]
+  },
+  {
+   "req_id": "REQ-04",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": false,
+    "полное": false,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": false,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-06",
+    "R-07",
+    "R-08"
+   ]
+  },
+  {
+   "req_id": "REQ-05",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": []
+  },
+  {
+   "req_id": "REQ-06",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": false,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": false,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-09",
+    "R-10"
+   ]
+  },
+  {
+   "req_id": "REQ-07",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": false,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-11"
+   ]
+  },
+  {
+   "req_id": "REQ-08",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": true,
+    "единичное": false,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-12"
+   ]
+  },
+  {
+   "req_id": "REQ-09",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": []
+  },
+  {
+   "req_id": "REQ-10",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": false,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-13"
+   ]
+  },
+  {
+   "req_id": "REQ-11",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": []
+  },
+  {
+   "req_id": "REQ-12",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": false,
+    "полное": false,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-14",
+    "R-15"
+   ]
+  },
+  {
+   "req_id": "REQ-13",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": []
+  },
+  {
+   "req_id": "REQ-14",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": false,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-16"
+   ]
+  },
+  {
+   "req_id": "REQ-15",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [
+    "максимум"
+   ],
+   "hints_resolved": [
+    {
+     "word": "максимум",
+     "is_defect": false,
+     "why": "«Максимум один» задаёт чёткий верхний предел (≤ 1), а не размытую степень; тест может проверить, что количество push не превышает 1."
+    }
+   ],
+   "error": null,
+   "finding_fids": []
+  },
+  {
+   "req_id": "REQ-16",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": []
+  },
+  {
+   "req_id": "REQ-17",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": false,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": false,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-17",
+    "R-18"
+   ]
+  },
+  {
+   "req_id": "REQ-18",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": []
+  },
+  {
+   "req_id": "REQ-19",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": false,
+    "полное": false,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": false,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-19",
+    "R-20"
+   ]
+  },
+  {
+   "req_id": "REQ-20",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": false,
+    "полное": false,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": false,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-21",
+    "R-22"
+   ]
+  },
+  {
+   "req_id": "REQ-21",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": false,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": false,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-23",
+    "R-24"
+   ]
+  },
+  {
+   "req_id": "REQ-22",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": false,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [
+    "тиын / тенге|₸"
+   ],
+   "hints_resolved": [
+    {
+     "word": "тиын / тенге|₸",
+     "is_defect": false,
+     "why": "Разные единицы заданы осознанно: сумма операции хранится в тиынах (целое, без потерь точности), порог — в тенге (соответствует Ф-1: «целый порог от 1 000 до 1 000 000 ₸»). Каждая величина привязана к своей единице явно, неоднозначности нет."
+    }
+   ],
+   "error": null,
+   "finding_fids": [
+    "R-25",
+    "R-26"
+   ]
+  },
+  {
+   "req_id": "REQ-23",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": false,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-27"
+   ]
+  },
+  {
+   "req_id": "REQ-24",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": false,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": false,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-28"
+   ]
+  },
+  {
+   "req_id": "REQ-25",
+   "criteria": {
+    "необходимое": false,
+    "уместное": false,
+    "однозначное": true,
+    "полное": false,
+    "единичное": true,
+    "выполнимое": false,
+    "проверяемое": false,
+    "корректное": true,
+    "по шаблону": false
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-29"
+   ]
+  },
+  {
+   "req_id": "REQ-26",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": []
+  },
+  {
+   "req_id": "REQ-27",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": false,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-30"
+   ]
+  },
+  {
+   "req_id": "REQ-28",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": []
+  },
+  {
+   "req_id": "REQ-29",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": false,
+    "полное": true,
+    "единичное": false,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": false,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-31",
+    "R-32"
+   ]
+  },
+  {
+   "req_id": "REQ-30",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": false,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-33"
+   ]
+  },
+  {
+   "req_id": "REQ-31",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": []
+  },
+  {
+   "req_id": "REQ-32",
+   "criteria": {
+    "необходимое": true,
+    "уместное": false,
+    "однозначное": true,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-34"
+   ]
+  },
+  {
+   "req_id": "REQ-33",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": false,
+    "полное": false,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": false,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-35",
+    "R-36"
+   ]
+  },
+  {
+   "req_id": "REQ-34",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": []
+  },
+  {
+   "req_id": "REQ-35",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": false,
+    "полное": false,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": false,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-37",
+    "R-38"
+   ]
+  },
+  {
+   "req_id": "REQ-36",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": false,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-39"
+   ]
+  },
+  {
+   "req_id": "REQ-37",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": false,
+    "полное": false,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": false,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-40",
+    "R-41"
+   ]
+  },
+  {
+   "req_id": "REQ-38",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": false,
+    "полное": true,
+    "единичное": false,
+    "выполнимое": true,
+    "проверяемое": false,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-42",
+    "R-43"
+   ]
+  },
+  {
+   "req_id": "REQ-39",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": false,
+    "полное": false,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": false,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-44",
+    "R-45"
+   ]
+  },
+  {
+   "req_id": "REQ-40",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": []
+  },
+  {
+   "req_id": "REQ-41",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": []
+  },
+  {
+   "req_id": "REQ-42",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": false,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-46"
+   ]
+  },
+  {
+   "req_id": "REQ-43",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": []
+  },
+  {
+   "req_id": "REQ-44",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": []
+  },
+  {
+   "req_id": "REQ-45",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": []
+  },
+  {
+   "req_id": "REQ-46",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": []
+  },
+  {
+   "req_id": "REQ-47",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": []
+  },
+  {
+   "req_id": "REQ-48",
+   "criteria": {
+    "необходимое": false,
+    "уместное": true,
+    "однозначное": true,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": false,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-47"
+   ]
+  },
+  {
+   "req_id": "REQ-49",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": []
+  },
+  {
+   "req_id": "REQ-50",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": false,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": false,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-48",
+    "R-49"
+   ]
+  },
+  {
+   "req_id": "REQ-51",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": false,
+    "полное": false,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": false,
+    "корректное": false,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-50",
+    "R-51"
+   ]
+  },
+  {
+   "req_id": "REQ-52",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": false,
+    "полное": false,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-52",
+    "R-53"
+   ]
+  },
+  {
+   "req_id": "REQ-53",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": false,
+    "полное": false,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-54"
+   ]
+  },
+  {
+   "req_id": "REQ-54",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": false,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": false,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-55",
+    "R-56"
+   ]
+  },
+  {
+   "req_id": "REQ-55",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": false,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": false,
+    "корректное": false,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-57"
+   ]
+  },
+  {
+   "req_id": "REQ-56",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": false,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-58"
+   ]
+  },
+  {
+   "req_id": "REQ-57",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": false,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-59"
+   ]
+  },
+  {
+   "req_id": "REQ-58",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": false,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": false,
+    "корректное": false,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-60",
+    "R-61"
+   ]
+  },
+  {
+   "req_id": "REQ-59",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": []
+  },
+  {
+   "req_id": "REQ-60",
+   "criteria": {
+    "необходимое": false,
+    "уместное": true,
+    "однозначное": false,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": false,
+    "корректное": false,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-62",
+    "R-63"
+   ]
+  },
+  {
+   "req_id": "REQ-61",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": []
+  },
+  {
+   "req_id": "REQ-62",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": false,
+    "полное": false,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": false,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-64",
+    "R-65"
+   ]
+  },
+  {
+   "req_id": "REQ-63",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": false,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": false,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-66"
+   ]
+  },
+  {
+   "req_id": "REQ-64",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": false,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": false,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-67",
+    "R-68"
+   ]
+  },
+  {
+   "req_id": "REQ-65",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": false,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": false,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": [
+    "R-69",
+    "R-70"
+   ]
+  },
+  {
+   "req_id": "REQ-66",
+   "criteria": {
+    "необходимое": true,
+    "уместное": true,
+    "однозначное": true,
+    "полное": true,
+    "единичное": true,
+    "выполнимое": true,
+    "проверяемое": true,
+    "корректное": true,
+    "по шаблону": true
+   },
+   "hints": [],
+   "hints_resolved": [],
+   "error": null,
+   "finding_fids": []
+  }
+ ],
+ "findings": [
+  {
+   "id": "Д-01",
+   "title": "Ф-3 и Ф-4: лимит один push/мес против повторного push",
+   "kind": "набор",
+   "criterion": "противоречие",
+   "criteria": [
+    "противоречие",
+    "корректное"
+   ],
+   "severity": "критичная",
+   "category": "противоречивые",
+   "req_ids": [
+    "REQ-15",
+    "REQ-17"
+   ],
+   "quotes": [
+    "На карту приходится максимум один такой push за календарный месяц",
+    "следующее достижение вызывает push независимо от истории предыдущей настройки",
+    "максимум один такой push за календарный месяц"
+   ],
+   "lines": [
+    39,
+    40
+   ],
+   "problem": "REQ-15 ограничивает количество push одним в календарный месяц. REQ-17 прямо разрешает второй push в том же месяце после смены порога, игнорируя историю. Разработчик не знает, какое правило приоритетнее: жёсткий лимит одного push или право на повторный push после изменения порога.",
+   "fix": "Выбрать: A) в Ф-4 добавить исключение — если push по текущему порогу уже отправлен в этом месяце, новый push не отправляется; B) в Ф-3 заменить «один push за календарный месяц» на «один push на каждое значение порога за календарный месяц».",
+   "sources": [
+    "шаг 5: противоречия",
+    "шаг 5: согласованность частей",
+    "шаг 4: каждое отдельно"
+   ],
+   "from_fids": [
+    "S-01",
+    "S-20",
+    "R-17"
+   ]
+  },
+  {
+   "id": "Д-02",
+   "title": "GET объявлен для записи, 201/«Created» противоречат RFC",
+   "kind": "набор",
+   "criterion": "однозначное",
+   "criteria": [
+    "однозначное",
+    "корректное",
+    "противоречие"
+   ],
+   "severity": "критичная",
+   "category": "противоречивые",
+   "req_ids": [
+    "REQ-29",
+    "REQ-30",
+    "REQ-33",
+    "REQ-50",
+    "REQ-55",
+    "REQ-56"
+   ],
+   "quotes": [
+    "Сохранение порога. Функциональные требования: чтение порога",
+    "/alerts/saveLimit",
+    "REST type | GET",
+    "Если результат 200 или 201 — успешный"
+   ],
+   "lines": [
+    103,
+    104,
+    108,
+    151,
+    162,
+    163,
+    165
+   ],
+   "problem": "Описание одновременно называет метод «сохранением порога» и ссылается на «чтение порога» — два противоположных действия. Разработчик не может определить, является ли этот эндпоинт операцией записи или чтения.",
+   "fix": "Выбрать: сменить REST type на PUT/POST или разделить на два эндпоинта",
+   "sources": [
+    "шаг 4: каждое отдельно",
+    "линтер",
+    "шаг 5: противоречия"
+   ],
+   "from_fids": [
+    "R-31",
+    "R-32",
+    "L-06",
+    "R-33",
+    "R-49",
+    "S-04",
+    "L-07"
+   ]
+  },
+  {
+   "id": "Д-03",
+   "title": "Противоречие: 200+ERROR, Content-Type JSON без тела",
+   "kind": "набор",
+   "criterion": "корректное",
+   "criteria": [
+    "противоречие",
+    "корректное",
+    "однозначное",
+    "полное",
+    "проверяемое"
+   ],
+   "severity": "критичная",
+   "category": "противоречивые",
+   "req_ids": [
+    "REQ-48",
+    "REQ-49",
+    "REQ-34",
+    "REQ-39",
+    "REQ-51",
+    "REQ-58",
+    "REQ-55",
+    "REQ-56",
+    "REQ-57",
+    "REQ-62"
+   ],
+   "quotes": [
+    "Content-Type: application/json",
+    "Тело не используется",
+    "curl -G \"$BASE/alerts/saveLimit\"",
+    "вернуть прежнее состояние и результат ERROR"
+   ],
+   "lines": [
+    109,
+    121,
+    147,
+    148,
+    155,
+    162,
+    163,
+    165,
+    167,
+    171,
+    180
+   ],
+   "problem": "Общее правило раздела (L151) гласит: «Если результат 200 или 201 — успешный». Но примеры под 200 (L165–172) показывают и OK, и ERROR. Поле result=ERROR при HTTP 200 противоречит этому правилу, создавая двусмысленность: либо правило неверно, либо ERROR не должен появляться при 200.",
+   "fix": "Выбрать: ошибка валидации → 400 без result, либо 200+result:ERROR без Content-Type JSON",
+   "sources": [
+    "шаг 5: противоречия",
+    "шаг 4: каждое отдельно"
+   ],
+   "from_fids": [
+    "S-02",
+    "R-47",
+    "R-44",
+    "R-45",
+    "S-05",
+    "R-50",
+    "R-51",
+    "R-57",
+    "R-58",
+    "R-59",
+    "R-60",
+    "R-61",
+    "R-65"
+   ]
+  },
+  {
+   "id": "Д-04",
+   "title": "Заявлено чтение настроек, но GET-эндпоинт отсутствует",
+   "kind": "набор",
+   "criterion": "пропуск",
+   "criteria": [
+    "пропуск",
+    "полное"
+   ],
+   "severity": "критичная",
+   "category": "неполные",
+   "req_ids": [
+    "REQ-23",
+    "REQ-29",
+    "REQ-05"
+   ],
+   "quotes": [
+    "Приложение читает и сохраняет настройки через дочерний документ",
+    "Сохранение порога. Функциональные требования: чтение порога",
+    "сумма за месяц и кнопка «Сохранить»"
+   ],
+   "lines": [
+    29,
+    52,
+    103
+   ],
+   "problem": "REQ-23 и REQ-29 заявляют, что API обеспечивает чтение порога, но в Части B описан единственный эндпоинт /alerts/saveLimit (сохранение). Отдельный метод чтения не специфицирован. Кроме того, UI (REQ-05) выводит «сумму за месяц», но ни REQ-23, ни Часть B не определяют источник этих данных для приложения.",
+   "fix": "Добавить в Часть B GET-эндпоинт для чтения порога и enabled; определить источник данных для отображения накопленных расходов в приложении.",
+   "sources": [
+    "шаг 5: согласованность частей",
+    "шаг 4: каждое отдельно"
+   ],
+   "from_fids": [
+    "S-21",
+    "R-27"
+   ]
+  },
+  {
+   "id": "Д-05",
+   "title": "Раздел тестирования — заглушка без условий",
+   "kind": "одно требование",
+   "criterion": "полное",
+   "criteria": [
+    "полное"
+   ],
+   "severity": "критичная",
+   "category": "неполные",
+   "req_ids": [
+    "REQ-25"
+   ],
+   "quotes": [
+    "заполняются тестировщиками"
+   ],
+   "lines": [
+    57
+   ],
+   "problem": "Это заглушка, а не требование: указано лишь, кто заполнит раздел, но не сформулировано ни одно проверяемое условие тестирования.",
+   "fix": "Заменить на конкретные требования к тестированию, покрывающие Ф-1–Ф-4 и НФТ.",
+   "sources": [
+    "линтер",
+    "шаг 4: каждое отдельно"
+   ],
+   "from_fids": [
+    "L-01",
+    "R-29"
+   ]
+  },
+  {
+   "id": "Д-06",
+   "title": "Единицы хранения (тиыны) vs передачи (тенге) не согласованы",
+   "kind": "набор",
+   "criterion": "противоречие",
+   "criteria": [
+    "противоречие",
+    "пропуск"
+   ],
+   "severity": "высокая",
+   "category": "противоречивые",
+   "req_ids": [
+    "REQ-22",
+    "REQ-08",
+    "REQ-46",
+    "REQ-20"
+   ],
+   "quotes": [
+    "сумму покупки в тиынах, признак отправки и порог в тенге",
+    "целый порог от 1 000 до 1 000 000 ₸ включительно",
+    "порог в тенге",
+    "сумму покупки в тиынах"
+   ],
+   "lines": [
+    37,
+    43,
+    49,
+    143
+   ],
+   "problem": "REQ-22 хранит сумму покупки в тиынах, а порог — в тенге. Все функциональные требования и API оперируют тенге. Разработчик не знает, в какой единице хранить промежуточные суммы и как конвертировать при сравнении с порогом. Тестировщик не сможет составить ожидаемый результат, не зная множителя.",
+   "fix": "Указать правило конвертации: «порог, заданный в тенге, умножается на 100 при сохранении; сравнение выполняется в тиынах» либо унифицировать единицу.",
+   "sources": [
+    "шаг 5: термины",
+    "шаг 5: согласованность частей"
+   ],
+   "from_fids": [
+    "S-14",
+    "S-22",
+    "S-23"
+   ]
+  },
+  {
+   "id": "Д-07",
+   "title": "amount: integer в запросе, string в ответе — типы не согласованы",
+   "kind": "набор",
+   "criterion": "противоречие",
+   "criteria": [
+    "противоречие",
+    "однозначное"
+   ],
+   "severity": "высокая",
+   "category": "противоречивые",
+   "req_ids": [
+    "REQ-46",
+    "REQ-52",
+    "REQ-57"
+   ],
+   "quotes": [
+    "amount | integer | 32 bit",
+    "amount | string | При успехе",
+    "\"amount\":\"50000\""
+   ],
+   "lines": [
+    143,
+    156,
+    167
+   ],
+   "problem": "В запросе amount определён как integer (REQ-46), в ответе — как string (REQ-52), и пример ответа подтверждает строковый формат (REQ-57). Клиент, парсящий ответ, ожидает число, а получает строку в кавычках; или наоборот — разработчик сервера не знает, сериализовать число или строку.",
+   "fix": "Выбрать единый тип (рекомендуется integer в обоих) и привести пример ответа к числу без кавычек.",
+   "sources": [
+    "шаг 5: противоречия",
+    "шаг 4: каждое отдельно"
+   ],
+   "from_fids": [
+    "S-03",
+    "R-52"
+   ]
+  },
+  {
+   "id": "Д-08",
+   "title": "«Учёт расходов» vs «сервис расходов» — одно имя или два?",
+   "kind": "набор",
+   "criterion": "терминология",
+   "criteria": [
+    "однозначное",
+    "терминология"
+   ],
+   "severity": "высокая",
+   "category": "неоднозначные",
+   "req_ids": [
+    "REQ-03",
+    "REQ-18"
+   ],
+   "quotes": [
+    "Карточный процессинг → учёт расходов → сервис push",
+    "Процессинг → сервис расходов: проведена покупка"
+   ],
+   "lines": [
+    26,
+    43
+   ],
+   "problem": "REQ-03 называет компонент «учёт расходов», REQ-18 — «сервис расходов». Непонятно, один ли это компонент или два разных. Разработчик интеграции не знает, к какому сервису обращаться за данными о накопленных расходах.",
+   "fix": "Унифицировать название: использовать «сервис расходов» в архитектуре (L26) и sequence-диаграмме (L43).",
+   "sources": [
+    "шаг 4: каждое отдельно",
+    "шаг 5: термины"
+   ],
+   "from_fids": [
+    "R-05",
+    "S-16"
+   ]
+  },
+  {
+   "id": "Д-09",
+   "title": "«Накопленная сумма», «расходы», «сумма за месяц» — один показатель?",
+   "kind": "набор",
+   "criterion": "терминология",
+   "criteria": [
+    "терминология"
+   ],
+   "severity": "высокая",
+   "category": "неоднозначные",
+   "req_ids": [
+    "REQ-16",
+    "REQ-11",
+    "REQ-05"
+   ],
+   "quotes": [
+    "При изменении порога накопленная сумма сохраняется",
+    "В расходы входят проведённые покупки",
+    "поле «Порог, ₸», сумма за месяц"
+   ],
+   "lines": [
+    29,
+    38,
+    40
+   ],
+   "problem": "Одно и то же значение (итог покупок за текущий месяц) названо тремя разными терминами: «накопленная сумма» (REQ-16), «расходы» (REQ-11), «сумма за месяц» (REQ-05). Тестировщик не уверен, что «накопленная сумма» в REQ-16 — это то же самое, что «расходы» в REQ-11, или это отдельное поле.",
+   "fix": "Ввести единый термин «расходы месяца» с определением и использовать во всех требованиях и UI-описании.",
+   "sources": [
+    "шаг 5: термины"
+   ],
+   "from_fids": [
+    "S-17"
+   ]
+  },
+  {
+   "id": "Д-10",
+   "title": "Нет поведения при недоступности сервисов в happy-path",
+   "kind": "набор",
+   "criterion": "пропуск",
+   "criteria": [
+    "пропуск",
+    "полное"
+   ],
+   "severity": "высокая",
+   "category": "неполные",
+   "req_ids": [
+    "REQ-19",
+    "REQ-20",
+    "REQ-21",
+    "REQ-07"
+   ],
+   "quotes": [
+    "Сервис расходов → настройки: получить порог карты",
+    "Сервис передаёт push на отправку в течение минуты после получения события",
+    "Проведение покупки → пересчёт расходов → проверка порога → при достижении отправка push → завершение",
+    "передать последние четыре цифры карты и сумму при достижении порога"
+   ],
+   "lines": [
+    34,
+    43,
+    46
+   ],
+   "problem": "BPMN-схема (REQ-07) и sequence diagram (REQ-19, REQ-20) описывают только happy path. Не указано поведение при недоступности сервиса настроек (REQ-19) или сервиса push (REQ-20, REQ-21). Разработчик не знает: блокируется ли покупка, пропускается ли проверка порога, есть ли retry для push. Тестировщик не может составить негативные тест-кейсы.",
+   "fix": "Выбрать: описать деградацию в BPMN/sequence или вынести в отдельное НФТ",
+   "sources": [
+    "шаг 5: пропуски",
+    "шаг 4: каждое отдельно"
+   ],
+   "from_fids": [
+    "S-07",
+    "R-22"
+   ]
+  },
+  {
+   "id": "Д-11",
+   "title": "Ф-3 не ссылается на enabled: push может уйти при выключенном уведомлении",
+   "kind": "набор",
+   "criterion": "пропуск",
+   "criteria": [
+    "пропуск"
+   ],
+   "severity": "высокая",
+   "category": "неполные",
+   "req_ids": [
+    "REQ-09",
+    "REQ-14",
+    "REQ-15"
+   ],
+   "quotes": [
+    "По умолчанию уведомление выключено",
+    "Когда расходы переходят от суммы ниже порога к сумме, равной порогу или выше, клиент получает push",
+    "На карту приходится максимум один такой push за календарный месяц"
+   ],
+   "lines": [
+    37,
+    39
+   ],
+   "problem": "Функциональные требования Ф-3 (REQ-14, REQ-15) описывают условие отправки push исключительно по пересечению порога и не упоминают признак enabled. Разработчик, реализующий логику по Ф-3, отправит push даже при enabled=0, потому что в тексте нет условия «если уведомление включено». REQ-09 задаёт начальное состояние, но нигде не сказано, что при enabled=0 проверка порога пропускается.",
+   "fix": "В Ф-3 добавить явное условие: «…клиент получает push при условии, что уведомление включено (enabled=1)».",
+   "sources": [
+    "шаг 5: пропуски"
+   ],
+   "from_fids": [
+    "S-06"
+   ]
+  },
+  {
+   "id": "Д-12",
+   "title": "Поведение при смене статуса карты в середине месяца не определено",
+   "kind": "набор",
+   "criterion": "пропуск",
+   "criteria": [
+    "пропуск"
+   ],
+   "severity": "высокая",
+   "category": "неполные",
+   "req_ids": [
+    "REQ-08",
+    "REQ-14",
+    "REQ-16"
+   ],
+   "quotes": [
+    "Держатель активной карты KZT задаёт целый порог от 1 000 до 1 000 000 ₸ включительно",
+    "Когда расходы переходят от суммы ниже порога к сумме, равной порогу или выше, клиент получает push",
+    "При изменении порога накопленная сумма сохраняется"
+   ],
+   "lines": [
+    37,
+    39,
+    40
+   ],
+   "problem": "REQ-08 привязывает функцию к «активной карте», но не определено, что происходит при смене статуса карты (блокировка, истечение, закрытие) в середине месяца. Не указано: сбрасывается ли накопленная сумма, отключается ли уведомление автоматически, отправляется ли push по уже заблокированной карте. Разработчик не реализует обработку смены статуса, тестировщик не может проверить этот сценарий.",
+   "fix": "Добавить требование: при переходе карты в неактивный статус уведомление деактивируется, накопленная сумма сохраняется до конца месяца.",
+   "sources": [
+    "шаг 5: пропуски"
+   ],
+   "from_fids": [
+    "S-09"
+   ]
+  },
+  {
+   "id": "Д-13",
+   "title": "Критерии приёмки не покрывают ключевые сценарии",
+   "kind": "набор",
+   "criterion": "пробел покрытия",
+   "criteria": [
+    "пробел покрытия"
+   ],
+   "severity": "высокая",
+   "category": "прочие",
+   "req_ids": [
+    "REQ-15",
+    "REQ-26",
+    "REQ-16",
+    "REQ-17",
+    "REQ-09",
+    "REQ-08",
+    "REQ-40",
+    "REQ-46",
+    "REQ-24"
+   ],
+   "quotes": [
+    "На карту приходится максимум один такой push за календарный месяц",
+    "Итог 50 000 ₸ и один push",
+    "При изменении порога накопленная сумма сохраняется",
+    "следующее достижение вызывает push независимо от истории предыдущей настройки"
+   ],
+   "lines": [
+    37,
+    38,
+    39,
+    40,
+    52,
+    63,
+    124,
+    143
+   ],
+   "problem": "REQ-15 задаёт ограничение «максимум один push за месяц», но ни один критерий приёмки не проверяет поведение при повторном достижении порога в том же месяце. ПК-1 тестирует только первое срабатывание. Разработчик может реализовать бесконечную отправку push, и тестировщик не обнаружит дефект.",
+   "fix": "Добавить критерий: расходы уже достигали порога, push отправлен; проводится ещё одна покупка выше порога; ожидаемый результат — новый push не отправляется.",
+   "sources": [
+    "шаг 5: приёмка и трассируемость"
+   ],
+   "from_fids": [
+    "S-27",
+    "S-29",
+    "S-30",
+    "S-33",
+    "S-32"
+   ]
+  },
+  {
+   "id": "Д-14",
+   "title": "Ф-2: логика возврата недоопределена и не покрыта",
+   "kind": "набор",
+   "criterion": "однозначное",
+   "criteria": [
+    "однозначное",
+    "полное",
+    "пропуск",
+    "пробел покрытия"
+   ],
+   "severity": "высокая",
+   "category": "неполные",
+   "req_ids": [
+    "REQ-12",
+    "REQ-22",
+    "REQ-26",
+    "REQ-27",
+    "REQ-28"
+   ],
+   "quotes": [
+    "Возврат уменьшает расходы месяца исходной покупки",
+    "Хранить идентификатор карты, месяц, идентификатор операции, сумму покупки",
+    "Счётчик показывает 19 900 ₸"
+   ],
+   "lines": [
+    38,
+    49,
+    63,
+    64,
+    65
+   ],
+   "problem": "Не указано, на какую сумму уменьшается: на сумму возврата или на сумму исходной покупки. При частичном возврате (например, возврат 3 000 из покупки 10 000) два прочтения дают разные результаты.",
+   "fix": "Уточнить в Ф-2: возврат уменьшает расходы на сумму возврата; если сумма возврата превышает накопленные расходы месяца, расходы устанавливаются в 0. Добавить в требования к данным тип операции и идентификатор исходной покупки. Добавить критерий приёмки для кросс-месячного возврата.",
+   "sources": [
+    "шаг 4: каждое отдельно",
+    "шаг 5: согласованность частей",
+    "шаг 5: приёмка и трассируемость"
+   ],
+   "from_fids": [
+    "R-14",
+    "R-15",
+    "S-25",
+    "S-28"
+   ]
+  },
+  {
+   "id": "Д-15",
+   "title": "Ф-3/данные: нет механизма сброса признака push при смене месяца",
+   "kind": "набор",
+   "criterion": "пропуск",
+   "criteria": [
+    "пропуск"
+   ],
+   "severity": "высокая",
+   "category": "неполные",
+   "req_ids": [
+    "REQ-15",
+    "REQ-22"
+   ],
+   "quotes": [
+    "На карту приходится максимум один такой push за календарный месяц",
+    "Хранить идентификатор карты, месяц, идентификатор операции, сумму покупки в тиынах, признак отправки и порог в тенге"
+   ],
+   "lines": [
+    39,
+    49
+   ],
+   "problem": "REQ-15 ограничивает один push на календарный месяц, REQ-22 хранит «признак отправки» и «месяц». Не определено, как система узнаёт, что наступил новый месяц и признак нужно сбросить: создаётся новая запись на месяц, или поле обновляется по расписанию? Без этого разработчик не реализует корректный переход между месяцами, а тестировщик не проверит сценарий «push отправлен в январе → порог пересечён в феврале → push должен уйти снова».",
+   "fix": "Указать: при первой покупке нового календарного месяца создаётся новая запись расходов с признаком отправки = 0 (или иной механизм перехода).",
+   "sources": [
+    "шаг 5: пропуски"
+   ],
+   "from_fids": [
+    "S-08"
+   ]
+  },
+  {
+   "id": "Д-16",
+   "title": "Отсутствуют требования ИБ для push и API",
+   "kind": "набор",
+   "criterion": "пропуск",
+   "criteria": [
+    "пропуск"
+   ],
+   "severity": "высокая",
+   "category": "неполные",
+   "req_ids": [
+    "REQ-20",
+    "REQ-31"
+   ],
+   "quotes": [
+    "Сервис расходов → push: передать последние четыре цифры карты и сумму при достижении порога",
+    "Authorization | Bearer, сессия владельца карты"
+   ],
+   "lines": [
+    43,
+    105
+   ],
+   "problem": "Push-уведомление содержит последние 4 цифры карты и сумму покупки (REQ-20). Не описаны требования безопасности: шифрование канала доставки push, ограничение частоты вызова API (rate limiting), обработка серии неудачных попыток авторизации. Для банковского продукта это обязательный элемент, без которого невозможно пройти проверку ИБ.",
+   "fix": "Добавить раздел ИБ: TLS/mTLS для канала push, rate limiting на saveLimit, политика блокировки при неудачных авторизациях, запрет логирования полных номеров карт.",
+   "sources": [
+    "шаг 5: пропуски"
+   ],
+   "from_fids": [
+    "S-10"
+   ]
+  },
+  {
+   "id": "Д-17",
+   "title": "Цель: «узнать в момент» неоднозначна и непроверяема",
+   "kind": "одно требование",
+   "criterion": "однозначное",
+   "criteria": [
+    "однозначное",
+    "проверяемое"
+   ],
+   "severity": "высокая",
+   "category": "непроверяемые",
+   "req_ids": [
+    "REQ-01"
+   ],
+   "quotes": [
+    "узнать о достижении личного бюджета в момент покупки",
+    "Дать клиенту возможность узнать"
+   ],
+   "lines": [
+    23
+   ],
+   "problem": "«В момент» допускает минимум три прочтения: синхронно с транзакцией, в течение нескольких секунд, в течение минуты. Разработчик и тестировщик выберут разные пороги задержки.",
+   "fix": "Переформулировать цель через контролируемое системой действие с явным временным порогом: «Система отправляет push не позднее 60 секунд после проведения покупки.»",
+   "sources": [
+    "шаг 4: каждое отдельно"
+   ],
+   "from_fids": [
+    "R-01",
+    "R-02"
+   ]
+  },
+  {
+   "id": "Д-18",
+   "title": "UI: обработка ошибок ввода не специфицирована",
+   "kind": "одно требование",
+   "criterion": "однозначное",
+   "criteria": [
+    "однозначное",
+    "полное",
+    "проверяемое"
+   ],
+   "severity": "высокая",
+   "category": "непроверяемые",
+   "req_ids": [
+    "REQ-04",
+    "REQ-06"
+   ],
+   "quotes": [
+    "сообщение появляется под полем",
+    "При ошибке ввода сообщение появляется под полем"
+   ],
+   "lines": [
+    29
+   ],
+   "problem": "На экране перечислены несколько элементов (поле «Порог, ₸», сумма за месяц), не указано, под каким именно полем появляется сообщение об ошибке.",
+   "fix": "Перечислить типы ошибок (пустое, нецелое, вне диапазона), текст сообщения для каждой, поле привязки и условие исчезновения сообщения.",
+   "sources": [
+    "шаг 4: каждое отдельно"
+   ],
+   "from_fids": [
+    "R-06",
+    "R-07",
+    "R-09",
+    "R-10"
+   ]
+  },
+  {
+   "id": "Д-19",
+   "title": "Ф-2: «дата совершения покупки» не определена",
+   "kind": "одно требование",
+   "criterion": "однозначное",
+   "criteria": [
+    "однозначное"
+   ],
+   "severity": "высокая",
+   "category": "неоднозначные",
+   "req_ids": [
+    "REQ-10"
+   ],
+   "quotes": [
+    "по дате совершения покупки в Алматы"
+   ],
+   "lines": [
+    38
+   ],
+   "problem": "«Дата совершения покупки» не определена: это момент авторизации на POS-терминале или дата проведения (posting) в процессинге? Вторая часть Ф-2 говорит «проведённые покупки», а BPMN — «проведение покупки». Разработчик может привязать месяц к timestamp авторизации, а тестировщик — к дате постинга, что даст разные результаты для трансграничных операций с задержкой settlement.",
+   "fix": "Заменить на «дата проведения (posting) покупки в часовом поясе Asia/Almaty (UTC+5)».",
+   "sources": [
+    "шаг 4: каждое отдельно"
+   ],
+   "from_fids": [
+    "R-13"
+   ]
+  },
+  {
+   "id": "Д-20",
+   "title": "Описан только случай, когда накопленная сумма ниже нового порога",
+   "kind": "одно требование",
+   "criterion": "полное",
+   "criteria": [
+    "полное"
+   ],
+   "severity": "высокая",
+   "category": "неполные",
+   "req_ids": [
+    "REQ-17"
+   ],
+   "quotes": [
+    "Если она ниже нового порога"
+   ],
+   "lines": [
+    40
+   ],
+   "problem": "Описан только случай, когда накопленная сумма ниже нового порога. Не указано поведение, если сумма равна или превышает новый порог сразу после сохранения: push отправляется немедленно или ждёт следующей транзакции.",
+   "fix": "Дополнить: «Если накопленная сумма равна или превышает новый порог, push отправляется немедленно при сохранении настройки (или: push не отправляется до следующей транзакции, которая изменит сумму).»",
+   "sources": [
+    "шаг 4: каждое отдельно"
+   ],
+   "from_fids": [
+    "R-18"
+   ]
+  },
+  {
+   "id": "Д-21",
+   "title": "Sequence Diagram: не указан признак enabled и ветка «нет настройки»",
+   "kind": "одно требование",
+   "criterion": "однозначное",
+   "criteria": [
+    "однозначное",
+    "полное"
+   ],
+   "severity": "высокая",
+   "category": "неполные",
+   "req_ids": [
+    "REQ-19"
+   ],
+   "quotes": [
+    "получить порог карты",
+    "Сервис расходов → настройки: получить порог карты."
+   ],
+   "lines": [
+    43
+   ],
+   "problem": "«Порог» в документе означает только сумму (Ф-1), а состояние переключателя (включено/выключено) описано отдельно. Из шага последовательности неясно, получает ли сервис расходов признак включения или только сумму. Разработчик может реализовать проверку порога без учёта флага enabled, что приведёт к отправке push при выключенном уведомлении.",
+   "fix": "Заменить «получить порог карты» на «получить порог и признак включения». Добавить альтернативную ветку: если настройка отсутствует или выключена, сервис расходов пропускает проверку и завершает обработку.",
+   "sources": [
+    "шаг 4: каждое отдельно"
+   ],
+   "from_fids": [
+    "R-19",
+    "R-20"
+   ]
+  },
+  {
+   "id": "Д-22",
+   "title": "Sequence Diagram: «сумму» не уточнено",
+   "kind": "одно требование",
+   "criterion": "однозначное",
+   "criteria": [
+    "однозначное"
+   ],
+   "severity": "высокая",
+   "category": "неоднозначные",
+   "req_ids": [
+    "REQ-20"
+   ],
+   "quotes": [
+    "передать последние четыре цифры карты и сумму при достижении порога"
+   ],
+   "lines": [
+    43
+   ],
+   "problem": "«Сумму» не уточнено: это накопленные расходы месяца, сумма покупки, вызвавшей пересечение порога, или сам порог. Разработчик и тестировщик реализуют/проверят по-разному.",
+   "fix": "Выбрать: «накопленную сумму расходов месяца» или «сумму покупки, вызвавшей пересечение порога», или передать обе.",
+   "sources": [
+    "шаг 4: каждое отдельно"
+   ],
+   "from_fids": [
+    "R-21"
+   ]
+  },
+  {
+   "id": "Д-23",
+   "title": "НФТ (стр. 46): субъект, метрика и покрытие приёмкой не определены",
+   "kind": "одно требование",
+   "criterion": "однозначное",
+   "criteria": [
+    "однозначное",
+    "проверяемое",
+    "пробел покрытия"
+   ],
+   "severity": "высокая",
+   "category": "непроверяемые",
+   "req_ids": [
+    "REQ-21"
+   ],
+   "quotes": [
+    "Сервис передаёт push на отправку в течение минуты после получения события",
+    "в течение минуты после получения события",
+    "Итог 50 000 ₸ и один push"
+   ],
+   "lines": [
+    46,
+    63
+   ],
+   "problem": "«Сервис» не уточнён: из sequence-диаграммы видно цепочку Процессинг → Сервис расходов → Push. Неясно, какой именно сервис является субъектом и где точки измерения времени. «Событие» тоже неоднозначно — событие покупки от процессинга или событие достижения порога внутри сервиса расходов?",
+   "fix": "Переформулировать: «Сервис расходов передаёт запрос в сервис уведомлений не более 60 с после получения события покупки от процессинга (для каждого запроса / для 95% при нагрузке N RPS — выбрать)»; добавить критерий приёмки с проверкой задержки.",
+   "sources": [
+    "шаг 4: каждое отдельно",
+    "шаг 5: приёмка и трассируемость"
+   ],
+   "from_fids": [
+    "R-23",
+    "R-24",
+    "S-31"
+   ]
+  },
+  {
+   "id": "Д-24",
+   "title": "Модель данных (стр. 49) не покрывает возврат и семантику признака",
+   "kind": "одно требование",
+   "criterion": "полное",
+   "criteria": [
+    "полное"
+   ],
+   "severity": "высокая",
+   "category": "неполные",
+   "req_ids": [
+    "REQ-22"
+   ],
+   "quotes": [
+    "признак отправки",
+    "сумму покупки в тиынах"
+   ],
+   "lines": [
+    49
+   ],
+   "problem": "Не указано, что именно фиксирует признак: булев «push отправлен / не отправлен» за текущий месяц, или история по месяцам, или что-то иное. Тестировщик не сможет составить чек-лист проверки без уточнения семантики.",
+   "fix": "Добавить тип операции (покупка/возврат) или знак суммы; уточнить «признак отправки» как булев за текущий календарный месяц (соответствует Ф-3).",
+   "sources": [
+    "шаг 4: каждое отдельно"
+   ],
+   "from_fids": [
+    "R-25",
+    "R-26"
+   ]
+  },
+  {
+   "id": "Д-25",
+   "title": "Идемпотентность (стр. 52): «исходный итог» не определён",
+   "kind": "одно требование",
+   "criterion": "однозначное",
+   "criteria": [
+    "однозначное"
+   ],
+   "severity": "высокая",
+   "category": "неоднозначные",
+   "req_ids": [
+    "REQ-24"
+   ],
+   "quotes": [
+    "сохраняет исходный итог"
+   ],
+   "lines": [
+    52
+   ],
+   "problem": "«Исходный итог» не определён: это накопленная сумма расходов за месяц, статус отправки push, или оба параметра одновременно. Разработчик может реализовать идемпотентность только по сумме, а тестировщик будет проверять ещё и отсутствие повторного push.",
+   "fix": "Заменить на: «повторная доставка события с тем же идентификатором операции не изменяет накопленную сумму и не вызывает повторный push».",
+   "sources": [
+    "шаг 4: каждое отдельно"
+   ],
+   "from_fids": [
+    "R-28"
+   ]
+  },
+  {
+   "id": "Д-26",
+   "title": "Раздел 403 описывает 404, логика не ссылается на статусы",
+   "kind": "одно требование",
+   "criterion": "корректное",
+   "criteria": [
+    "полное",
+    "корректное",
+    "проверяемое",
+    "однозначное"
+   ],
+   "severity": "высокая",
+   "category": "непроверяемые",
+   "req_ids": [
+    "REQ-36",
+    "REQ-60",
+    "REQ-64",
+    "REQ-65"
+   ],
+   "quotes": [
+    "Проверить принадлежность карты клиенту.",
+    "403. Ответ в случае, если на указанный ресурс доступ запрещен.",
+    "на указанный ресурс доступ запрещен",
+    "возвращается 404"
+   ],
+   "lines": [
+    118,
+    175,
+    189,
+    192
+   ],
+   "problem": "В разделе 403 (L188–193) указано, что для чужой карты возвращается 404, а не 403. При этом ни один описанный сценарий не приводит к выдаче 403, что делает определение противоречивым и неиспользуемым.",
+   "fix": "Выбрать: убрать 403 или добавить сценарий его использования",
+   "sources": [
+    "шаг 4: каждое отдельно",
+    "линтер"
+   ],
+   "from_fids": [
+    "R-39",
+    "R-62",
+    "R-63",
+    "L-08",
+    "R-67",
+    "R-68",
+    "R-69",
+    "R-70"
+   ]
+  },
+  {
+   "id": "Д-27",
+   "title": "«Сохраняет накопленные расходы» допускает два прочтения",
+   "kind": "одно требование",
+   "criterion": "однозначное",
+   "criteria": [
+    "однозначное"
+   ],
+   "severity": "высокая",
+   "category": "неоднозначные",
+   "req_ids": [
+    "REQ-42"
+   ],
+   "quotes": [
+    "Изменение порога сохраняет накопленные расходы."
+   ],
+   "lines": [
+    126
+   ],
+   "problem": "Глагол «сохраняет» допускает два прочтения: (1) операция сохранения порога не сбрасывает счётчик расходов; (2) система записывает накопленные расходы в хранилище при каждом изменении порога. Разработчик может реализовать либо первое, либо второе.",
+   "fix": "Заменить на: «При сохранении нового порога накопленный счётчик расходов месяца не сбрасывается.»",
+   "sources": [
+    "шаг 4: каждое отдельно"
+   ],
+   "from_fids": [
+    "R-46"
+   ]
+  },
+  {
+   "id": "Д-28",
+   "title": "Схема ответа требует поле result, но примеры 400/401 его не содержат",
+   "kind": "одно требование",
+   "criterion": "корректное",
+   "criteria": [
+    "корректное"
+   ],
+   "severity": "высокая",
+   "category": "прочие",
+   "req_ids": [
+    "REQ-62",
+    "REQ-63"
+   ],
+   "quotes": [
+    "{\"message\":\"Некорректный запрос\"}",
+    "{\"message\":\"Требуется вход\"}"
+   ],
+   "lines": [
+    180,
+    185
+   ],
+   "problem": "Схема ответа (L153–L158) определяет поле result со значением OK/ERROR как обязательное для всех ответов, но пример 400 его не содержит. Разработчик может вернуть тело без result, а тестировщик будет ожидать result=ERROR согласно схеме.",
+   "fix": "Добавить \"result\":\"ERROR\" во все примеры неуспешных ответов (400, 401, 403/404, 500) для единообразия с таблицей ответа, либо убрать поле result из таблицы и оставить message единственным полем ошибок.",
+   "sources": [
+    "шаг 4: каждое отдельно"
+   ],
+   "from_fids": [
+    "R-64",
+    "R-66"
+   ]
+  },
+  {
+   "id": "Д-29",
+   "title": "«Сервис настроек» и REST API Части B — один компонент?",
+   "kind": "набор",
+   "criterion": "пропуск",
+   "criteria": [
+    "пропуск"
+   ],
+   "severity": "средняя",
+   "category": "неполные",
+   "req_ids": [
+    "REQ-02",
+    "REQ-19",
+    "REQ-23"
+   ],
+   "quotes": [
+    "Мобильное приложение → сервис настроек",
+    "Сервис расходов → настройки: получить порог карты",
+    "Приложение читает и сохраняет настройки через дочерний документ"
+   ],
+   "lines": [
+    26,
+    43,
+    52
+   ],
+   "problem": "Архитектура (REQ-02) рисует прямую связь «приложение → сервис настроек», а интеграция (REQ-23) говорит, что приложение ходит через REST API. Sequence diagram (REQ-19) показывает, что сервис расходов обращается к «настройкам» напрямую. Неясно, является ли «сервис настроек» тем же компонентом, что и REST API из Части B, или это отдельный микросервис, к которому API лишь проксирует запросы.",
+   "fix": "Уточнить в архитектуре, что «сервис настроек» реализован как REST API из Части B, либо описать промежуточный слой.",
+   "sources": [
+    "шаг 5: согласованность частей"
+   ],
+   "from_fids": [
+    "S-24"
+   ]
+  },
+  {
+   "id": "Д-30",
+   "title": "Поведение при возврате после отправленного push не определено",
+   "kind": "набор",
+   "criterion": "пропуск",
+   "criteria": [
+    "пропуск"
+   ],
+   "severity": "средняя",
+   "category": "неполные",
+   "req_ids": [
+    "REQ-07",
+    "REQ-14",
+    "REQ-15"
+   ],
+   "quotes": [
+    "Проведение покупки → пересчёт расходов → проверка порога → при достижении отправка push → завершение",
+    "На карту приходится максимум один такой push за календарный месяц",
+    "При изменении порога накопленная сумма сохраняется"
+   ],
+   "lines": [
+    34,
+    39,
+    40
+   ],
+   "problem": "Не описано поведение при отмене (reversal) покупки, которая уже вызвала push. REQ-12 говорит, что возврат уменьшает расходы, но не сказано: отзывается ли отправленный push, сбрасывается ли «признак отправки», разрешается ли повторный push при новом пересечении порога после возврата. Разработчик не знает, нужно ли реализовывать отзыв уведомления.",
+   "fix": "Добавить: «Отправленный push не отзывается при возврате; признак отправки сохраняется до конца месяца» или иной выбранный вариант.",
+   "sources": [
+    "шаг 5: пропуски"
+   ],
+   "from_fids": [
+    "S-11"
+   ]
+  },
+  {
+   "id": "Д-31",
+   "title": "«Порог» в ФТ vs «limit» в API/БД — семантическая путаница",
+   "kind": "набор",
+   "criterion": "терминология",
+   "criteria": [
+    "терминология"
+   ],
+   "severity": "средняя",
+   "category": "неоднозначные",
+   "req_ids": [
+    "REQ-08",
+    "REQ-33",
+    "REQ-46"
+   ],
+   "quotes": [
+    "задаёт целый порог от 1 000 до 1 000 000 ₸",
+    "Dev: /alerts/saveLimit",
+    "порог в тенге"
+   ],
+   "lines": [
+    37,
+    49,
+    108,
+    143
+   ],
+   "problem": "В функциональных требованиях значение называется «порог» (trigger point для уведомления), а в API и БД — «limit» (saveLimit, limit_kzt). «Порог» и «лимит» — разные семантические понятия: порог запускает действие, лимит ограничивает. Разработчик может реализовать блокировку транзакций вместо уведомления.",
+   "fix": "Выбрать один термин. Если это триггер уведомления — переименовать URL и поле БД в threshold/порог; либо добавить глоссарий, связывающий «порог» = «limit».",
+   "sources": [
+    "шаг 5: термины"
+   ],
+   "from_fids": [
+    "S-15"
+   ]
+  },
+  {
+   "id": "Д-32",
+   "title": "Ф-1/Ф-3: «уведомление» vs «push» — канал не определён",
+   "kind": "набор",
+   "criterion": "терминология",
+   "criteria": [
+    "терминология"
+   ],
+   "severity": "средняя",
+   "category": "неоднозначные",
+   "req_ids": [
+    "REQ-09",
+    "REQ-14",
+    "REQ-15"
+   ],
+   "quotes": [
+    "По умолчанию уведомление выключено",
+    "клиент получает push",
+    "максимум один такой push за календарный месяц"
+   ],
+   "lines": [
+    37,
+    39
+   ],
+   "problem": "Переключатель (REQ-09) управляет «уведомлением», а система отправляет «push» (REQ-14, REQ-15). Не определено, является ли push единственным каналом уведомления или есть другие (SMS, email). Если каналов несколько, переключатель «уведомление» неясно, что именно отключает.",
+   "fix": "Явно указать: «уведомление = push-уведомление» или перечислить все каналы, управляемые переключателем.",
+   "sources": [
+    "шаг 5: термины"
+   ],
+   "from_fids": [
+    "S-18"
+   ]
+  },
+  {
+   "id": "Д-33",
+   "title": "Ф-1 default=off vs API: enabled mandatory",
+   "kind": "набор",
+   "criterion": "пропуск",
+   "criteria": [
+    "пропуск"
+   ],
+   "severity": "средняя",
+   "category": "неполные",
+   "req_ids": [
+    "REQ-08",
+    "REQ-09",
+    "REQ-47"
+   ],
+   "quotes": [
+    "По умолчанию уведомление выключено",
+    "enabled | integer | 1 знак | Да | 0 или 1"
+   ],
+   "lines": [
+    37,
+    144
+   ],
+   "problem": "REQ-09 устанавливает default enabled=0, но в спецификации API (REQ-47) параметр enabled помечен как Mandatory («Да»). Клиент обязан всегда передавать enabled, даже при первом сохранении. Не описано поведение, если клиент не передаёт enabled вообще — вернёт ли API 400 или применит default. Это влияет на реализацию первого включения функции.",
+   "fix": "Либо сделать enabled необязательным с default=0, либо явно описать поведение при отсутствии enabled в запросе (400 или применение default).",
+   "sources": [
+    "шаг 5: согласованность частей"
+   ],
+   "from_fids": [
+    "S-26"
+   ]
+  },
+  {
+   "id": "Д-34",
+   "title": "Часовой пояс границы месяца не определён однозначно",
+   "kind": "набор",
+   "criterion": "однозначное",
+   "criteria": [
+    "терминология",
+    "однозначное"
+   ],
+   "severity": "средняя",
+   "category": "неоднозначные",
+   "req_ids": [
+    "REQ-10",
+    "REQ-15",
+    "REQ-27"
+   ],
+   "quotes": [
+    "Месяц определяется по дате совершения покупки в Алматы",
+    "максимум один такой push за календарный месяц",
+    "Покупка 31 января в 23:58 на 4 000 ₸"
+   ],
+   "lines": [
+    38,
+    39,
+    64
+   ],
+   "problem": "В исходных условиях время 23:58 не привязано к часовому поясу, тогда как в действии явно указано «по Алматы». Тестировщик не может однозначно определить, относится ли январская покупка к январю или февралю, если предположить иной пояс.",
+   "fix": "Выбрать: привязать к локальному времени Алматы или UTC",
+   "sources": [
+    "шаг 5: термины",
+    "шаг 4: каждое отдельно"
+   ],
+   "from_fids": [
+    "S-19",
+    "R-30"
+   ]
+  },
+  {
+   "id": "Д-35",
+   "title": "Требования к данным: нет периода хранения",
+   "kind": "набор",
+   "criterion": "пропуск",
+   "criteria": [
+    "пропуск"
+   ],
+   "severity": "средняя",
+   "category": "неполные",
+   "req_ids": [
+    "REQ-22",
+    "REQ-10"
+   ],
+   "quotes": [
+    "Хранить идентификатор карты, месяц, идентификатор операции, сумму покупки в тиынах, признак отправки и порог в тенге",
+    "Месяц определяется по дате совершения покупки в Алматы"
+   ],
+   "lines": [
+    38,
+    49
+   ],
+   "problem": "REQ-22 перечисляет поля для хранения, но не указан период хранения данных и политика удаления. Не определено, сколько месяцев истории расходов хранится, удаляются ли записи старых месяцев, как это влияет на производительность при большом количестве операций. Для тестирования и эксплуатации это необходимо.",
+   "fix": "Добавить: хранить данные за текущий и N предыдущих календарных месяцев; записи старше N месяцев удаляются (или указать иную политику).",
+   "sources": [
+    "шаг 5: пропуски"
+   ],
+   "from_fids": [
+    "S-12"
+   ]
+  },
+  {
+   "id": "Д-36",
+   "title": "Большинство требований не пронумерованы",
+   "kind": "правило",
+   "criterion": "трассируемость",
+   "criteria": [
+    "трассируемость"
+   ],
+   "severity": "средняя",
+   "category": "трассируемость и оформление",
+   "req_ids": [
+    "REQ-01",
+    "REQ-02",
+    "REQ-03",
+    "REQ-04",
+    "REQ-05",
+    "REQ-06",
+    "REQ-07",
+    "REQ-18",
+    "REQ-19",
+    "REQ-20"
+   ],
+   "quotes": [],
+   "lines": [
+    23,
+    26,
+    29,
+    34,
+    43,
+    46,
+    49,
+    52,
+    57,
+    63,
+    64,
+    65
+   ],
+   "problem": "56 из 66 требований не имеют номера в документе (нефункциональные, данные, интеграция, критерии приёмки, API). На них нельзя сослаться, трассировка к тестам невозможна.",
+   "fix": "Пронумеровать все требования единой схемой (НФТ-1, ДАН-1, ПК-1 и т. д.).",
+   "sources": [
+    "линтер"
+   ],
+   "from_fids": [
+    "L-09"
+   ]
+  },
+  {
+   "id": "Д-37",
+   "title": "Архитектура: стрелка без типа взаимодействия",
+   "kind": "одно требование",
+   "criterion": "проверяемое",
+   "criteria": [
+    "проверяемое",
+    "однозначное"
+   ],
+   "severity": "средняя",
+   "category": "непроверяемые",
+   "req_ids": [
+    "REQ-02"
+   ],
+   "quotes": [
+    "Мобильное приложение → сервис настроек."
+   ],
+   "lines": [
+    26
+   ],
+   "problem": "Нет измеримого критерия: стрелка обозначает связь, но не указано, какое поведение должно наблюдаться, чтобы требование считалось выполненным. Тестировщик не может составить проверку.",
+   "fix": "Указать тип взаимодействия и сослаться на контракт: «Мобильное приложение делает синхронный HTTP-запрос к сервису настроек (REST API, Часть B).»",
+   "sources": [
+    "шаг 4: каждое отдельно"
+   ],
+   "from_fids": [
+    "R-03",
+    "R-04"
+   ]
+  },
+  {
+   "id": "Д-38",
+   "title": "UI: начальное состояние элементов не описано",
+   "kind": "одно требование",
+   "criterion": "проверяемое",
+   "criteria": [
+    "проверяемое"
+   ],
+   "severity": "средняя",
+   "category": "непроверяемые",
+   "req_ids": [
+    "REQ-04"
+   ],
+   "quotes": [
+    "На экране видны переключатель, поле «Порог, ₸», сумма за месяц и кнопка «Сохранить»"
+   ],
+   "lines": [
+    29
+   ],
+   "problem": "Не задано состояние элементов при первом открытии (переключатель выключен по умолчанию согласно Ф-1, но это не отражено в UI-описании), а также поведение кнопки «Сохранить» при невалидном значении (активна/неактивна). Тест не может однозначно определить ожидаемое состояние.",
+   "fix": "Добавить: при первом открытии переключатель выключен, поле пустое, кнопка «Сохранить» неактивна до ввода валидного значения.",
+   "sources": [
+    "шаг 4: каждое отдельно"
+   ],
+   "from_fids": [
+    "R-08"
+   ]
+  },
+  {
+   "id": "Д-39",
+   "title": "BPMN: нет явной ветви «порог не достигнут»",
+   "kind": "одно требование",
+   "criterion": "полное",
+   "criteria": [
+    "полное"
+   ],
+   "severity": "средняя",
+   "category": "неполные",
+   "req_ids": [
+    "REQ-07"
+   ],
+   "quotes": [
+    "при достижении отправка push → завершение"
+   ],
+   "lines": [
+    34
+   ],
+   "problem": "В процессе отсутствует явная ветвь «иначе»: не указано, что происходит, когда порог не достигнут. Разработчик может реализовать либо немедленное завершение, либо дополнительный шаг (например, логирование), а тестировщик не сможет проверить отсутствие push при недостижении порога именно на уровне процесса.",
+   "fix": "Добавить: «при недостижении порога → завершение без отправки push». Связано с S-07, но это нормальный поток, а не деградация.",
+   "sources": [
+    "шаг 4: каждое отдельно"
+   ],
+   "from_fids": [
+    "R-11"
+   ]
+  },
+  {
+   "id": "Д-40",
+   "title": "Ф-3: «клиент получает push» — не проверяемо",
+   "kind": "одно требование",
+   "criterion": "проверяемое",
+   "criteria": [
+    "проверяемое"
+   ],
+   "severity": "средняя",
+   "category": "непроверяемые",
+   "req_ids": [
+    "REQ-14"
+   ],
+   "quotes": [
+    "клиент получает push"
+   ],
+   "lines": [
+    39
+   ],
+   "problem": "Результат зависит от устройства клиента (настройки ОС, сеть, разрешение на push), которые система не контролирует. Тест не может однозначно подтвердить факт «получения» на стороне клиента.",
+   "fix": "Заменить на «система передаёт push-уведомление в сервис уведомлений».",
+   "sources": [
+    "шаг 4: каждое отдельно"
+   ],
+   "from_fids": [
+    "R-16"
+   ]
+  },
+  {
+   "id": "Д-41",
+   "title": "Версия и дата документа не указаны",
+   "kind": "правило",
+   "criterion": "по шаблону",
+   "criteria": [
+    "по шаблону"
+   ],
+   "severity": "средняя",
+   "category": "трассируемость и оформление",
+   "req_ids": [],
+   "quotes": [
+    "Документ (версия/дата) в источнике не заполнен. Пункты чек-листа приведены как в шаблоне, отметки не проставлены."
+   ],
+   "lines": [
+    68
+   ],
+   "problem": "Не указаны версия и дата документа.",
+   "fix": "Заполнить версию и дату, вести историю изменений.",
+   "sources": [
+    "линтер"
+   ],
+   "from_fids": [
+    "L-02"
+   ]
+  },
+  {
+   "id": "Д-42",
+   "title": "Чек-лист ревью не пройден",
+   "kind": "правило",
+   "criterion": "по шаблону",
+   "criteria": [
+    "по шаблону"
+   ],
+   "severity": "средняя",
+   "category": "трассируемость и оформление",
+   "req_ids": [],
+   "quotes": [
+    "Техническое требование зафиксировано и покрывает бизнес-требование | Да / Нет | Да / Нет"
+   ],
+   "lines": [
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83
+   ],
+   "problem": "Чек-лист ревью оставлен шаблоном: в 14 строках «Да / Нет» не проставлены отметки. Ревью требований не проводилось.",
+   "fix": "Провести ревью и проставить отметки.",
+   "sources": [
+    "линтер"
+   ],
+   "from_fids": [
+    "L-04"
+   ]
+  },
+  {
+   "id": "Д-43",
+   "title": "Блок согласующих пуст",
+   "kind": "правило",
+   "criterion": "по шаблону",
+   "criteria": [
+    "по шаблону"
+   ],
+   "severity": "средняя",
+   "category": "трассируемость и оформление",
+   "req_ids": [],
+   "quotes": [
+    "Блок согласующих"
+   ],
+   "lines": [
+    87,
+    91
+   ],
+   "problem": "Таблица в разделе «Блок согласующих» не заполнена.",
+   "fix": "Заполнить после согласования с ответственными.",
+   "sources": [
+    "линтер"
+   ],
+   "from_fids": [
+    "L-05"
+   ]
+  },
+  {
+   "id": "Д-44",
+   "title": "Часть B: незаполненные поля (Prod URL, Swagger, DB field)",
+   "kind": "одно требование",
+   "criterion": "однозначное",
+   "criteria": [
+    "однозначное",
+    "полное"
+   ],
+   "severity": "средняя",
+   "category": "неполные",
+   "req_ids": [
+    "REQ-33",
+    "REQ-51",
+    "REQ-54"
+   ],
+   "quotes": [
+    "Prod: —",
+    "Request URL | Dev: /alerts/saveLimit . Prod: —",
+    "Swagger | —",
+    "result | string | OK / ERROR | Исход сохранения | —"
+   ],
+   "lines": [
+    108,
+    110,
+    155,
+    158
+   ],
+   "problem": "Тире не раскрывает смысл: это «ещё не определён», «совпадает с Dev» или «не применим»? Разработчик и тестировщик могут по-разному интерпретировать отсутствие Prod-URL.",
+   "fix": "Заполнить Prod-URL или написать «не определён, уточняется на этапе деплоя»; для Swagger и DB field — указать «не применяется» с причиной.",
+   "sources": [
+    "шаг 4: каждое отдельно",
+    "линтер"
+   ],
+   "from_fids": [
+    "R-35",
+    "R-36",
+    "L-03"
+   ]
+  },
+  {
+   "id": "Д-45",
+   "title": "Шаг 1: состав проверки сессии и поведение при отказе не определены",
+   "kind": "одно требование",
+   "criterion": "полное",
+   "criteria": [
+    "полное",
+    "однозначное"
+   ],
+   "severity": "средняя",
+   "category": "неполные",
+   "req_ids": [
+    "REQ-35"
+   ],
+   "quotes": [
+    "Проверить пользовательскую сессию."
+   ],
+   "lines": [
+    117
+   ],
+   "problem": "Шаг 5 описывает поведение при отклонении суммы, но для шагов 1 и 2 (сессия, принадлежность карты) не указан путь при неудаче. Тестировщик не знает, возвращать ли 401 сразу или продолжить проверку.",
+   "fix": "Раскрыть проверку: наличие Bearer-токена, валидность, привязка к пользователю; при неуспехе — вернуть 401 и завершить обработку.",
+   "sources": [
+    "шаг 4: каждое отдельно"
+   ],
+   "from_fids": [
+    "R-37",
+    "R-38"
+   ]
+  },
+  {
+   "id": "Д-46",
+   "title": "Шаг 5 покрывает только сумму, не enabled",
+   "kind": "одно требование",
+   "criterion": "полное",
+   "criteria": [
+    "полное"
+   ],
+   "severity": "средняя",
+   "category": "неполные",
+   "req_ids": [
+    "REQ-37"
+   ],
+   "quotes": [
+    "Проверить сумму и переключатель."
+   ],
+   "lines": [
+    119
+   ],
+   "problem": "Шаг 5 (L121) описывает поведение при ошибке только для суммы («При отклонении суммы…»), но не для enabled. Если enabled содержит значение, отличное от 0/1, поведение не определено.",
+   "fix": "Дополнить шаг 5: «При отклонении суммы или значения enabled вернуть прежнее состояние и результат ERROR.»",
+   "sources": [
+    "шаг 4: каждое отдельно"
+   ],
+   "from_fids": [
+    "R-41"
+   ]
+  },
+  {
+   "id": "Д-47",
+   "title": "Шаг 4 склеивает запись и ответ, содержимое ответа не раскрыто",
+   "kind": "одно требование",
+   "criterion": "единичное",
+   "criteria": [
+    "единичное",
+    "проверяемое"
+   ],
+   "severity": "средняя",
+   "category": "непроверяемые",
+   "req_ids": [
+    "REQ-38"
+   ],
+   "quotes": [
+    "Заменить настройку и вернуть результат сохранения.",
+    "вернуть результат сохранения"
+   ],
+   "lines": [
+    120
+   ],
+   "problem": "Склеены два разнородных действия: запись (замена настройки) и формирование ответа (возврат результата). Разработчик и тестировщик могут трактовать их как единый шаг или как два независимых, что влияет на покрытие тестами.",
+   "fix": "Разделить на два шага и указать тело ответа: «4. Заменить настройку в хранилище. 5. Вернуть HTTP 200 с {\"result\":\"OK\",\"amount\":…, \"enabled\":…}.»",
+   "sources": [
+    "шаг 4: каждое отдельно"
+   ],
+   "from_fids": [
+    "R-42",
+    "R-43"
+   ]
+  },
+  {
+   "id": "Д-48",
+   "title": "«400, 401 и далее» не определяет верхнюю границу",
+   "kind": "одно требование",
+   "criterion": "однозначное",
+   "criteria": [
+    "однозначное"
+   ],
+   "severity": "средняя",
+   "category": "неоднозначные",
+   "req_ids": [
+    "REQ-50"
+   ],
+   "quotes": [
+    "Если результат 400, 401 и далее — неуспешный"
+   ],
+   "lines": [
+    151
+   ],
+   "problem": "«И далее» не определяет границу: все коды ≥ 400 или только перечисленные ниже (400, 401, 403, 404, 500)? Разработчик и тестировщик могут по-разному трактовать, например, 402 или 405.",
+   "fix": "Заменить на явный перечень: «400, 401, 403, 404, 500» или «любой код ≥ 400».",
+   "sources": [
+    "шаг 4: каждое отдельно"
+   ],
+   "from_fids": [
+    "R-48"
+   ]
+  },
+  {
+   "id": "Д-49",
+   "title": "Поля amount и enabled не помечены «при успехе» единообразно",
+   "kind": "одно требование",
+   "criterion": "полное",
+   "criteria": [
+    "полное"
+   ],
+   "severity": "средняя",
+   "category": "неполные",
+   "req_ids": [
+    "REQ-52",
+    "REQ-53"
+   ],
+   "quotes": [
+    "amount | string | При успехе",
+    "«0» или «1» | Признак включения"
+   ],
+   "lines": [
+    156,
+    157
+   ],
+   "problem": "В колонке Logic не указано условие присутствия поля в ответе. Соседнее поле amount явно помечено «При успехе», а из примера ERROR видно, что enabled отсутствует при ошибке. Разработчик может вернуть enabled даже при result=ERROR.",
+   "fix": "Заполнить Logic обоих полей как «При успехе; при result=ERROR поле отсутствует».",
+   "sources": [
+    "шаг 4: каждое отдельно"
+   ],
+   "from_fids": [
+    "R-53",
+    "R-54"
+   ]
+  },
+  {
+   "id": "Д-50",
+   "title": "message: формат и обязательность не зафиксированы",
+   "kind": "одно требование",
+   "criterion": "проверяемое",
+   "criteria": [
+    "проверяемое",
+    "полное"
+   ],
+   "severity": "средняя",
+   "category": "непроверяемые",
+   "req_ids": [
+    "REQ-54"
+   ],
+   "quotes": [
+    "Описание ошибки",
+    "При ошибке"
+   ],
+   "lines": [
+    158
+   ],
+   "problem": "Не задан формат или набор допустимых значений message. Тестировщик не может определить, проходит ли конкретная строка (например, пустая строка, HTML, произвольный текст) как валидное описание ошибки.",
+   "fix": "Указать: «message — обязательна при result=ERROR и при HTTP 400/401/403/404/500; человекочитаемая строка до 255 символов.»",
+   "sources": [
+    "шаг 4: каждое отдельно"
+   ],
+   "from_fids": [
+    "R-55",
+    "R-56"
+   ]
+  },
+  {
+   "id": "Д-51",
+   "title": "Нет оценки нагрузки для SLA в одну минуту",
+   "kind": "набор",
+   "criterion": "пропуск",
+   "criteria": [
+    "пропуск"
+   ],
+   "severity": "низкая",
+   "category": "неполные",
+   "req_ids": [
+    "REQ-07",
+    "REQ-21"
+   ],
+   "quotes": [
+    "Проведение покупки → пересчёт расходов → проверка порога → при достижении отправка push → завершение",
+    "Сервис передаёт push на отправку в течение минуты после получения события"
+   ],
+   "lines": [
+    34,
+    46
+   ],
+   "problem": "Не указана ожидаемая нагрузка: количество карт с включённым уведомлением, пиковый TPS покупок, объём push в час. REQ-21 задаёт SLA в одну минуту, но без оценки нагрузки невозможно спроектировать容量 и протестировать выполнение этого SLA.",
+   "fix": "Добавить в НФТ ожидаемое число подписок и пиковый throughput событий.",
+   "sources": [
+    "шаг 5: пропуски"
+   ],
+   "from_fids": [
+    "S-13"
+   ]
+  },
+  {
+   "id": "Д-52",
+   "title": "Ф-1 объединяет диапазон порога и default-состояние",
+   "kind": "одно требование",
+   "criterion": "единичное",
+   "criteria": [
+    "единичное"
+   ],
+   "severity": "низкая",
+   "category": "прочие",
+   "req_ids": [
+    "REQ-08"
+   ],
+   "quotes": [
+    "По умолчанию уведомление выключено"
+   ],
+   "lines": [
+    37
+   ],
+   "problem": "В одном пункте объединены два разных факта: диапазон порога и начальное состояние переключателя уведомления. Тестирование и отслеживание изменений усложняется.",
+   "fix": "Разделить на Ф-1a (диапазон) и Ф-1b (по умолчанию выключено).",
+   "sources": [
+    "шаг 4: каждое отдельно"
+   ],
+   "from_fids": [
+    "R-12"
+   ]
+  },
+  {
+   "id": "Д-53",
+   "title": "Требования не ранжированы по приоритету",
+   "kind": "правило",
+   "criterion": "ранжирование",
+   "criteria": [
+    "ранжирование"
+   ],
+   "severity": "низкая",
+   "category": "трассируемость и оформление",
+   "req_ids": [],
+   "quotes": [],
+   "lines": [],
+   "problem": "Требования не ранжированы по важности или стабильности: нигде не указан приоритет. При нехватке времени непонятно, что делать первым.",
+   "fix": "Добавить колонку приоритета (MoSCoW или аналог) в таблицу функциональных требований.",
+   "sources": [
+    "линтер"
+   ],
+   "from_fids": [
+    "L-10"
+   ]
+  }
+ ],
+ "questions": [
+  {
+   "id": "В1",
+   "kind": "дефект",
+   "topic": "Лимит push в месяц",
+   "to": [
+    "Д-01",
+    "Д-13"
+   ],
+   "req_ids": [
+    "REQ-15",
+    "REQ-17",
+    "REQ-26"
+   ],
+   "severity": "критичная",
+   "text": "Ф-3: «максимум один push за календарный месяц» противоречит Ф-4: «push независимо от истории». Какое правило приоритетнее?",
+   "options": [
+    "Жёсткий лимит: один push на карту за месяц, смена порога не даёт права на второй",
+    "Один push на каждое значение порога за месяц (смена порога сбрасывает счётчик)",
+    "Лимит один push, но при смене порога допускается второй push в том же месяце"
+   ],
+   "why": "Разработчик реализует одну логику, тестировщик проверит другую; без выбора невозможно написать критерий приёмки для повторного пересечения."
+  },
+  {
+   "id": "В2",
+   "kind": "дефект",
+   "topic": "HTTP-метод saveLimit",
+   "to": [
+    "Д-02"
+   ],
+   "req_ids": [
+    "REQ-29",
+    "REQ-30",
+    "REQ-33"
+   ],
+   "severity": "критичная",
+   "text": "Эндпоинт /alerts/saveLimit описан как GET, но выполняет запись. Какой метод и структура корректны?",
+   "options": [
+    "Сменить на POST /alerts/saveLimit (запись) и добавить GET /alerts/getLimit (чтение)",
+    "Сменить на PUT /alerts/settings (upsert) — один эндпоинт для чтения и записи",
+    "Оставить GET, но переименовать в /alerts/getSettings и добавить отдельный POST для сохранения"
+   ],
+   "why": "GET не должен изменять состояние; разработчик и тестировщик по-разному обработают кэширование и повторные вызовы."
+  },
+  {
+   "id": "В3",
+   "kind": "дефект",
+   "topic": "200 + result ERROR",
+   "to": [
+    "Д-03"
+   ],
+   "req_ids": [
+    "REQ-50",
+    "REQ-51",
+    "REQ-55",
+    "REQ-58"
+   ],
+   "severity": "критичная",
+   "text": "Правило L151: «200 — успешный». Пример L171: 200 с result=ERROR. Как трактовать ошибку валидации суммы?",
+   "options": [
+    "Ошибка валидации → HTTP 400, поле result не используется, только message",
+    "HTTP 200 всегда OK; result=ERROR убирается из примеров, ошибка суммы → 400",
+    "Оставить 200+result=ERROR как допустимый паттерн, убрать правило «200 = успех»"
+   ],
+   "why": "Клиентское приложение не знает, по какому признаку определять успех: HTTP-код или поле result."
+  },
+  {
+   "id": "В4",
+   "kind": "дефект",
+   "topic": "Чтение настроек",
+   "to": [
+    "Д-04"
+   ],
+   "req_ids": [
+    "REQ-23",
+    "REQ-05"
+   ],
+   "severity": "критичная",
+   "text": "Часть B описывает только saveLimit. Где спецификация чтения порога и источника «суммы за месяц» для UI?",
+   "options": [
+    "Добавить GET /alerts/getSettings (порог, enabled, расходы месяца) в Часть B",
+    "Расширить saveLimit: при enabled=0 и amount=0 возвращает текущие настройки (read-mode)",
+    "Чтение — отдельный микросервис, не описанный в Части B; указать ссылку на его спецификацию"
+   ],
+   "why": "Без контракта чтения приложение не может отобразить текущий порог и накопленные расходы при открытии экрана."
+  },
+  {
+   "id": "В5",
+   "kind": "дефект",
+   "topic": "Единицы хранения",
+   "to": [
+    "Д-06"
+   ],
+   "req_ids": [
+    "REQ-22",
+    "REQ-08",
+    "REQ-46"
+   ],
+   "severity": "критичная",
+   "text": "ДАН-1 хранит сумму покупки в тиынах, порог — в тенге. Как конвертировать при сравнении?",
+   "options": [
+    "Порог умножается на 100 при сохранении; сравнение в тиынах",
+    "Все суммы хранятся в тенге (убрать тиыны из модели данных)",
+    "Сумма покупки хранится в тиынах, порог в тенге; сравнение: сумма/100 >= порог"
+   ],
+   "why": "Разработчик может потерять множитель 100, и push будет отправляться при расходах в 100 раз ниже порога."
+  },
+  {
+   "id": "В6",
+   "kind": "дефект",
+   "topic": "Неполные",
+   "to": [
+    "Д-05"
+   ],
+   "req_ids": [
+    "REQ-25"
+   ],
+   "severity": "критичная",
+   "text": "ТЕСТ-1: Раздел тестирования — заглушка без условий. Как правильно?",
+   "options": [
+    "Принять исправление агента: Заменить на конкретные требования к тестированию, покрывающие Ф-1–Ф-4 и НФТ",
+    "Оставить как есть, риск принимаем",
+    "Переписать пункт (автор даст формулировку)"
+   ],
+   "why": "Это заглушка, а не требование: указано лишь, кто заполнит раздел, но не сформулировано ни одно проверяемое условие тестирования."
+  },
+  {
+   "id": "В7",
+   "kind": "дефект",
+   "topic": "Тип amount в ответе",
+   "to": [
+    "Д-07"
+   ],
+   "req_ids": [
+    "REQ-46",
+    "REQ-52",
+    "REQ-57"
+   ],
+   "severity": "высокая",
+   "text": "amount в запросе — integer, в ответе — string («50000»). Какой единый тип?",
+   "options": [
+    "Integer в обоих: ответ {\"amount\":50000}",
+    "String в обоих: запрос amount=\"50000\", ответ amount=\"50000\"",
+    "Integer в запросе, string в ответе (как сейчас); зафиксировать как намеренное различие"
+   ],
+   "why": "Клиентский парсер падает при неожиданном типе; тестировщик не знает, ожидать кавычки или нет."
+  },
+  {
+   "id": "В8",
+   "kind": "дефект",
+   "topic": "Деградация при недоступности",
+   "to": [
+    "Д-10"
+   ],
+   "req_ids": [
+    "REQ-19",
+    "REQ-20",
+    "REQ-21"
+   ],
+   "severity": "высокая",
+   "text": "BPMN и sequence описывают только happy path. Что происходит, если сервис настроек или push недоступен?",
+   "options": [
+    "Пропустить проверку порога, покупка проводится без push; retry настроек 3 раза с экспоненциальной задержкой",
+    "Блокировать проведение покупки до восстановления сервиса настроек",
+    "Провести покупку, записать событие в очередь; push отправляется при восстановлении ( eventual consistency )"
+   ],
+   "why": "Разработчик не реализует обработку ошибок, тестировщик не может составить негативные кейсы для интеграции."
+  },
+  {
+   "id": "В9",
+   "kind": "дефект",
+   "topic": "Смена статуса карты",
+   "to": [
+    "Д-12"
+   ],
+   "req_ids": [
+    "REQ-08",
+    "REQ-14",
+    "REQ-16"
+   ],
+   "severity": "высокая",
+   "text": "Ф-1 привязан к «активной карте». Что происходит при блокировке/закрытии карты в середине месяца?",
+   "options": [
+    "Уведомление деактивируется автоматически; накопленная сумма сохраняется до конца месяца",
+    "Ничего не происходит: push не отправляется на неактивную карту, сумма обнуляется при активации",
+    "Настройка удаляется; при повторной активации карта начинает с нуля"
+   ],
+   "why": "Разработчик не обрабатывает смену статуса, тестировщик не может проверить сценарий блокировки."
+  },
+  {
+   "id": "В10",
+   "kind": "дефект",
+   "topic": "Логика возврата",
+   "to": [
+    "Д-14"
+   ],
+   "req_ids": [
+    "REQ-12",
+    "REQ-22"
+   ],
+   "severity": "высокая",
+   "text": "Ф-2: «Возврат уменьшает расходы месяца исходной покупки». На какую сумму уменьшается?",
+   "options": [
+    "На сумму возврата (частичный возврат 3 000 из 10 000 уменьшает на 3 000)",
+    "На полную сумму исходной покупки (возврат любого размера удаляет покупку целиком)",
+    "На сумму возврата; если расходы становятся отрицательными, устанавливаются в 0"
+   ],
+   "why": "При частичном возврате два прочтения дают разный счётчик; тестировщик не может составить ожидаемый результат."
+  },
+  {
+   "id": "В11",
+   "kind": "дефект",
+   "topic": "Сброс признака push",
+   "to": [
+    "Д-15"
+   ],
+   "req_ids": [
+    "REQ-15",
+    "REQ-22"
+   ],
+   "severity": "высокая",
+   "text": "Как система узнаёт, что наступил новый месяц и признак отправки сбрасывается?",
+   "options": [
+    "При первой покупке нового месяца создаётся новая запись с признаком=0",
+    "Ежедневный cron-джоб обнуляет признак при смене календарного месяца",
+    "Признак привязан к месяцу в записи; сравнение month(текущая) != month(последний push)"
+   ],
+   "why": "Без механизма перехода разработчик не реализует корректную отправку push в новом месяце."
+  },
+  {
+   "id": "В12",
+   "kind": "дефект",
+   "topic": "Требования ИБ",
+   "to": [
+    "Д-16"
+   ],
+   "req_ids": [
+    "REQ-20",
+    "REQ-31"
+   ],
+   "severity": "высокая",
+   "text": "Push содержит 4 цифры карты и сумму. Какие требования ИБ обязательны для этого функционала?",
+   "options": [
+    "TLS для push-канала, rate limiting 10 req/min на saveLimit, запрет логирования полных номеров",
+    "Достаточно текущей авторизации Bearer; дополнительные меры не требуются для учебного кейса",
+    "Шифрование payload push, mTLS между сервисами, аудит обращений к API"
+   ],
+   "why": "Для банковского продукта ИБ-проверка обязательна; без требований security review заблокирует релиз."
+  },
+  {
+   "id": "В13",
+   "kind": "пробел",
+   "topic": "Текст push-уведомления",
+   "to": [],
+   "req_ids": [
+    "REQ-14",
+    "REQ-20"
+   ],
+   "severity": "высокая",
+   "text": "Какой текст и язык push-уведомления при достижении порога (Ф-3)?",
+   "options": [
+    "«Расходы по карте ••42 превысили порог 50 000 ₸» на языке настроек клиента",
+    "Фиксированный шаблон на казахском и русском, выбор по профилю клиента",
+    "Только сумма и последние 4 цифры, без текстового описания (rich push)"
+   ],
+   "why": "Тестировщик не может проверить содержание уведомления; разработчик не знает, какие данные включать в payload."
+  },
+  {
+   "id": "В14",
+   "kind": "пробел",
+   "topic": "Приоритет релиза",
+   "to": [],
+   "req_ids": [
+    "REQ-01",
+    "REQ-08"
+   ],
+   "severity": "высокая",
+   "text": "Какие требования входят в первый релиз (MVP), а какие отложены?",
+   "options": [
+    "MVP: Ф-1–Ф-4 + API saveLimit; отложены: возвраты, смена статуса карты, ИБ-аудит",
+    "MVP: полный объём Части A + B без исключений",
+    "MVP: Ф-1, Ф-3, API saveLimit; отложены: Ф-2 (возвраты), Ф-4 (смена порога)"
+   ],
+   "why": "Команда не знает объём спринта; без приоритизации невозможно оценить сроки и распределить задачи."
+  },
+  {
+   "id": "В15",
+   "kind": "пробел",
+   "topic": "Поведение при отключённых push",
+   "to": [],
+   "req_ids": [
+    "REQ-14",
+    "REQ-21"
+   ],
+   "severity": "средняя",
+   "text": "Что делает система, если клиент отключил push на уровне ОС или приложения?",
+   "options": [
+    "Система отправляет запрос в сервис уведомлений; доставка/недоставка — зона ответственности push-сервиса",
+    "Сервис расходов проверяет delivery token перед отправкой; при отсутствии токена push не формируется",
+    "При недоставке push сохраняется в inbox приложения для последующего показа"
+   ],
+   "why": "Разработчик не знает, нужно ли проверять токен устройства; тестировщик не может смоделировать сценарий без push-доступа."
+  }
+ ],
+ "dropped": [
+  {
+   "fid": "R-34",
+   "source": "шаг 4: каждое отдельно",
+   "problem": "Имя конкретного класса контроллера — проектное решение, не являющееся частью внешнего контракта API. Контракт определяется URL, методом, параметрами и форматом ответа; внутренняя маршрутизация не должна фиксироваться в требовании.",
+   "reason": "Критик отсеял: Имя класса AlertsController — внутреннее проектное решение, не влияющее на разработку или тестирование контракта. Придирка без пользы."
+  },
+  {
+   "fid": "R-40",
+   "source": "шаг 4: каждое отдельно",
+   "problem": "«Переключатель» — термин из UI-раздела (L29); в параметрах запроса он называется enabled. Разработчик API не может однозначно соотнести «переключатель» с конкретным параметром без перекрёстного чтения других секций.",
+   "reason": "Критик отсеял: Значение однозначно из контекста: таблица параметров рядом, имя enabled очевидно. Стилистическая придирка."
+  }
+ ]
+}

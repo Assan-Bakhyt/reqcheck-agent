@@ -1,0 +1,28 @@
+# секреты
+.env
+
+# окружение
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# результаты и кэш прогонов
+.cache/
+runs/
+reports/*
+!reports/.gitkeep
+
+# ОС и редакторы
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# лог установки зависимостей
+install_log.txt
+
+# служебное для публикации
+publish_github.bat
+publish_log.txt
+commit_msg.txt

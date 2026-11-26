@@ -1,0 +1,130 @@
+{% macro where(f) -%}
+{% for r in f.req_ids[:4] %}{{ r }}{% if cards_by_id[r] %} ({{ cards_by_id[r].short() }}){% endif %}{% if not loop.last %}, {% endif %}{% endfor %}{% if f.req_ids | length > 4 %} и ещё {{ f.req_ids | length - 4 }}{% endif %}{% if not f.req_ids %}документ в целом{% endif %}{% if f.lines %}, стр. {{ f.lines | lines }}{% endif %}
+{%- endmacro %}
+{% macro finding(f) %}
+**{{ f.id }} · {{ f.severity }} · {{ (f.criteria or [f.criterion]) | join(", ") }}.** {{ f.title | sent }}
+Где: {{ where(f) }}.
+{% for q in f.quotes[:2] %}
+> «{{ q }}»
+{% endfor %}
+
+{% if f is not dup_title %}{{ f.problem }} {% endif %}{% if f.fix %}**Исправить:** {{ f.fix }}{% endif %}
+
+{% endmacro %}
+# Проверка требований: {{ p.document }}
+
+{% if p.demo %}
+> **Демо-режим.** Отчёт собран эвристиками без ИИ, только для проверки интерфейса. Для сдачи запустите агента с моделью.
+
+{% endif %}
+**Итог: {{ verdict.label }}.** {{ verdict.reason }}
+
+| Требований | Нарушений | Критичных | Высоких | Вопросов автору |
+| :---: | :---: | :---: | :---: | :---: |
+| {{ summary.requirements }} | {{ summary.findings }} | {{ summary.by_severity["критичная"] }} | {{ summary.by_severity["высокая"] }} | {{ summary.questions }} |
+
+{% if priorities %}
+**Исправить в первую очередь**
+
+{% for f in priorities %}
+{{ loop.index }}. **{{ f.id }}** ({{ f.severity }}) {{ f.title | sent }} {{ where(f) }}.
+{% endfor %}
+
+{% endif %}
+{% if p.warnings %}
+> **Прогон неполный.**{% for w in p.warnings %} {{ w }}{% endfor %}
+
+{% endif %}
+## 1. Паспорт прогона
+
+| | |
+| :--- | :--- |
+| Документ | {{ p.document | mdcell }} ({{ p.file | mdcell }}) |
+| Дата | {{ p.date }} |
+| Модель | {{ p.model | mdcell }}{% if p.provider != "нет" %}, {{ p.provider }}{% endif %}{% if p.settings %}; {{ p.settings }}{% endif %} |
+| Версия агента | {{ p.agent | mdcell }} |
+| Проверка набора | {{ p.mode }} |
+| Прогон | {{ p.duration }} с, запросов к модели {{ p.llm_calls }} (из кэша {{ p.cached_calls }}, сбоев {{ p.failed_calls }}) |
+| Стандарты | ISO/IEC/IEEE 29148:2018 (п. 5.2.5, 5.2.6), IEEE Std 830-1998 (п. 4.3) |
+
+## 2. Сводка
+
+- Требований: **{{ summary.requirements }}** (с номером в документе {{ summary.with_doc_id }}), с замечаниями {{ summary.reqs_with_issues }}{% if summary.unchecked %}, не проверено {{ summary.unchecked }}{% endif %}.
+- Нарушений: **{{ summary.findings }}**: критичных {{ summary.by_severity["критичная"] }}, высоких {{ summary.by_severity["высокая"] }}, средних {{ summary.by_severity["средняя"] }}, низких {{ summary.by_severity["низкая"] }}. Отсеяно критиком: {{ summary.dropped }} из {{ p.raw_findings }} сырых находок.
+{% for cat, items in critical_kinds.items() %}
+- {{ cat | capitalize }} (критичные и высокие): {% if items %}{% for f in items %}{{ f.id }}{% if not loop.last %}, {% endif %}{% endfor %}{% else %}нет{% endif %}.
+{% endfor %}
+- Вопросов автору: {{ summary.questions }} ({{ summary.questions_defect }} по дефектам, {{ summary.questions_gap }} по пробелам).
+
+## 3. Нарезка требований
+
+| ID | В документе | Стр. | Цитата |
+| :--- | :--- | :---: | :--- |
+{% for c in cards %}
+| {{ c.id }} | {{ c.label() | mdcell }} | {{ c.line }} | {{ c.quote | mdcell }}{% if not c.quote_verified %} (не найдено дословно){% endif %} |
+{% endfor %}
+
+## 4. Проверка каждого требования
+
+Критерии ISO/IEC/IEEE 29148:2018, п. 5.2.5: {% for n in CRITERIA %}{{ CRIT_SHORT[loop.index0] }} {{ n }}{% if not loop.last %}, {% endif %}{% endfor %}. Отметка ✗ значит, что нарушение подтверждено цитатой.
+
+| ID | В документе |{% for c in CRIT_SHORT %} {{ c }} |{% endfor %} Замечания |
+| :--- | :--- |{% for c in CRIT_SHORT %} :---: |{% endfor %} :--- |
+{% for r in rows %}
+| {{ r.card.id }} | {{ r.card.label() | mdcell }} |{% for n in CRITERIA %} {% if r.error %}?{% elif n in r.marks %}✗{% else %}·{% endif %} |{% endfor %} {% for f in r.findings %}{{ f.id }}{% if not loop.last %}, {% endif %}{% endfor %} |
+{% endfor %}
+
+{% for f in major_single %}
+{{ finding(f) }}
+{% endfor %}
+## 5. Проверка набора требований
+
+| Свойство набора | Источник | Результат |
+| :--- | :--- | :--- |
+{% for c in set_criteria %}
+| {{ c.name }} | {{ c.ref }} | {% if c.ok %}нарушений нет{% else %}{{ c.count }}: {{ c.ids[:10] | join(", ") }}{% if c.ids | length > 10 %} и ещё {{ c.ids | length - 10 }}{% endif %}{% endif %} |
+{% endfor %}
+
+{% for f in major_set %}
+{{ finding(f) }}
+{% endfor %}
+{% if minor %}
+## 6. Мелкие замечания
+
+| ID | Где | Что не так | Исправить |
+| :--- | :--- | :--- | :--- |
+{% for f in minor %}
+| {{ f.id }} | {{ where(f) | mdcell }} | {{ f.title | mdcell }} | {{ f.fix | short(160) | mdcell }} |
+{% endfor %}
+
+{% endif %}
+## {% if minor %}7{% else %}6{% endif %}. Вопросы автору документа
+
+Ответ на каждый вопрос: выбрать один вариант.
+
+{% if q_defect %}
+**По найденным дефектам**
+
+{% for q in q_defect %}
+{{ q.id }}. **{{ q.text }}** ({{ q.severity }}{% if q.to %}; {{ q.to | join(", ") }}{% endif %})
+{% for o in q.options %}
+   - [ ] {{ o }}
+{% endfor %}
+   - [ ] Другое: ...
+
+{% endfor %}
+{% endif %}
+{% if q_gap %}
+**Пробелы: о чём документ молчит**
+
+{% for q in q_gap %}
+{{ q.id }}. **{{ q.text }}** ({{ q.severity }}{% if q.topic %}; {{ q.topic }}{% endif %})
+{% for o in q.options %}
+   - [ ] {{ o }}
+{% endfor %}
+   - [ ] Другое: ...
+
+{% endfor %}
+{% endif %}
+---
+Отчёт сформирован агентом ReqCheck ({{ p.agent }}). Все данные прогона, включая {{ summary.dropped }} отсеянных находок с причинами, лежат в JSON рядом с отчётом; журнал запросов к ИИ в файле .llm.json.

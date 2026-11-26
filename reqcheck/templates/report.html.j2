@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проверка требований: {{ p.document }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fafaf9;--paper:#fff;--ink:#1c1917;--ink2:#44403c;--mute:#78716c;--faint:#a8a29e;
+  --line:#e7e5e4;--line2:#f5f5f4;--accent:#2f54d6;--accent-soft:#eef2fd;
+  --crit:#dc2626;--high:#ea580c;--mid:#ca8a04;--low:#a8a29e;--ok:#15803d;
+  --sans:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scrollbar-color:#d6d3d1 transparent;scrollbar-width:thin}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#d6d3d1;border-radius:10px;border:3px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:#a8a29e}
+::-webkit-scrollbar-corner{background:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:980px;margin:0 auto;padding:48px 28px 80px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:500}
+h1{font-size:28px;line-height:1.25;font-weight:650;letter-spacing:-.02em;margin:6px 0 6px}
+.meta{color:var(--mute);font-size:13px}
+.meta span+span::before{content:"·";margin:0 8px;color:var(--faint)}
+nav.toc{display:flex;flex-wrap:wrap;gap:4px 18px;margin:22px 0 0;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:13px}
+nav.toc a{color:var(--ink2)}
+.demo{margin:22px 0 0;padding:10px 14px;background:#fff7ed;border-left:3px solid var(--high);font-size:13px}
+.verdict{margin:28px 0 0;padding:4px 0 4px 18px;border-left:3px solid var(--mute)}
+.verdict.no{border-color:var(--crit)}.verdict.conditional{border-color:var(--high)}.verdict.yes{border-color:var(--ok)}
+.verdict b{display:block;font-size:18px;font-weight:650;letter-spacing:-.01em}
+.verdict p{margin:4px 0 0;color:var(--ink2)}
+.nums{display:grid;grid-template-columns:repeat(5,1fr);margin:26px 0 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.nums div{padding:14px 0 14px 16px;border-left:1px solid var(--line)}
+.nums div:first-child{border-left:0;padding-left:0}
+.nums b{display:block;font-size:26px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.nums span{font-size:12px;color:var(--mute)}
+.nums .c b{color:var(--crit)}.nums .h b{color:var(--high)}
+section{margin-top:56px}
+h2{font-size:18px;font-weight:650;letter-spacing:-.01em;margin:0 0 14px;display:flex;align-items:baseline;gap:10px}
+h2 small{font-size:13px;font-weight:400;color:var(--mute)}
+h3{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:32px 0 6px}
+.lead{color:var(--ink2);margin:0 0 14px}
+ol.top{margin:16px 0 0;padding:0;list-style:none;counter-reset:t}
+ol.top li{counter-increment:t;display:grid;grid-template-columns:26px 1fr;padding:9px 0;border-bottom:1px solid var(--line2)}
+ol.top li::before{content:counter(t);color:var(--faint);font-variant-numeric:tabular-nums}
+ol.top .w{color:var(--mute);font-size:13px}
+.warn{margin:20px 0 0;padding:10px 14px;background:#fffbeb;border-left:3px solid var(--mid);font-size:13px;color:var(--ink2)}
+.warn ul{margin:4px 0 0;padding-left:18px}
+dl.pass{display:grid;grid-template-columns:170px 1fr;margin:0;border-top:1px solid var(--line)}
+dl.pass dt,dl.pass dd{margin:0;padding:8px 0;border-bottom:1px solid var(--line2)}
+dl.pass dt{color:var(--mute)}
+ul.sum{margin:0;padding:0;list-style:none}
+ul.sum li{padding:7px 0;border-bottom:1px solid var(--line2)}
+ul.sum li b{font-weight:600}
+.box{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.box::-webkit-scrollbar-thumb{border-color:var(--paper)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{position:sticky;top:0;z-index:1;background:var(--paper);text-align:left;font-weight:500;color:var(--mute);font-size:12px;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 10px;border-bottom:1px solid var(--line2);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.id{font-family:var(--mono);font-size:12px;white-space:nowrap;color:var(--ink2)}
+td.n{color:var(--mute);font-variant-numeric:tabular-nums;text-align:center}
+td.q{color:var(--ink2)}
+td.c,th.c{text-align:center;width:34px;padding-left:4px;padding-right:4px}
+.x{font-weight:600}
+.x.критичная{color:var(--crit)}.x.высокая{color:var(--high)}.x.средняя{color:var(--mid)}.x.низкая{color:var(--low)}
+.d{color:#d6d3d1}
+.legend{font-size:12px;color:var(--mute);margin:10px 0 0}
+.legend b{font-weight:500;color:var(--ink2)}
+.f{padding:18px 0;border-bottom:1px solid var(--line)}
+.f:first-of-type{border-top:1px solid var(--line)}
+.fh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:12px;color:var(--mute)}
+.fh .id{font-family:var(--mono);color:var(--ink);font-weight:500}
+.sev{display:inline-flex;align-items:center;gap:6px}
+.sev::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--low)}
+.sev.критичная::before{background:var(--crit)}.sev.высокая::before{background:var(--high)}.sev.средняя::before{background:var(--mid)}
+.f h4{margin:6px 0 4px;font-size:15px;font-weight:600;letter-spacing:-.005em}
+.f blockquote{margin:8px 0;padding:2px 0 2px 12px;border-left:2px solid var(--line);color:var(--ink2);font-size:13px}
+.f p{margin:4px 0}
+.fix{color:var(--ink2)}
+.fix b{font-weight:600;color:var(--ink)}
+.ok{color:var(--ok)}
+.qs{display:grid;gap:12px}
+.qcard{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.qcard .fh{margin-bottom:6px}
+.qcard h4{margin:0 0 10px;font-size:15px;font-weight:600;line-height:1.45}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts label{cursor:pointer}
+.opts input{position:absolute;opacity:0;pointer-events:none}
+.opts span{display:inline-block;padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--ink2);transition:.15s}
+.opts label:hover span{border-color:var(--faint)}
+.opts input:checked+span{background:var(--accent);border-color:var(--accent);color:#fff}
+.qcard .why{margin:10px 0 0;font-size:12px;color:var(--mute)}
+details{margin-top:14px}
+summary{cursor:pointer;color:var(--mute);font-size:13px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";display:inline-block;width:16px;color:var(--faint)}
+details[open] summary::before{content:"−"}
+footer{margin-top:64px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
+@media (max-width:720px){.nums{grid-template-columns:repeat(3,1fr)}.nums div:nth-child(4){border-left:0;padding-left:0}dl.pass{grid-template-columns:1fr}dl.pass dt{padding-bottom:0;border:0}}
+@media print{body{background:#fff}.box{max-height:none;overflow:visible;border:0}nav.toc{display:none}section{break-inside:auto}.qcard{break-inside:avoid}}
+</style>
+</head>
+<body>
+{% macro where(f) -%}
+{% for r in f.req_ids[:4] %}{{ r }}{% if cards_by_id[r] %} ({{ cards_by_id[r].short() }}){% endif %}{% if not loop.last %}, {% endif %}{% endfor %}{% if f.req_ids | length > 4 %} и ещё {{ f.req_ids | length - 4 }}{% endif %}{% if not f.req_ids %}документ в целом{% endif %}{% if f.lines %} · стр. {{ f.lines | lines }}{% endif %}
+{%- endmacro %}
+{% macro finding(f) %}
+<article class="f" id="{{ f.id }}">
+  <div class="fh"><span class="id">{{ f.id }}</span><span class="sev {{ f.severity }}">{{ f.severity }}</span><span>{{ (f.criteria or [f.criterion]) | join(", ") }}</span><span>{{ where(f) }}</span></div>
+  <h4>{{ f.title.rstrip(". ") }}</h4>
+  {% for q in f.quotes[:2] %}<blockquote>«{{ q }}»</blockquote>{% endfor %}
+  {% if f is not dup_title %}<p>{{ f.problem }}</p>{% endif %}
+  {% if f.fix %}<p class="fix"><b>Исправить.</b> {{ f.fix }}</p>{% endif %}
+</article>
+{% endmacro %}
+{% macro question(q) %}
+<div class="qcard">
+  <div class="fh"><span class="id">{{ q.id }}</span><span class="sev {{ q.severity }}">{{ q.severity }}</span>{% if q.topic %}<span>{{ q.topic }}</span>{% endif %}{% if q.to %}<span>{% for t in q.to %}<a href="#{{ t }}">{{ t }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</span>{% endif %}</div>
+  <h4>{{ q.text }}</h4>
+  <div class="opts">
+    {% for o in q.options %}<label><input type="radio" name="{{ q.id }}"><span>{{ o }}</span></label>{% endfor %}
+    <label><input type="radio" name="{{ q.id }}"><span>Другое</span></label>
+  </div>
+  {% if q.why %}<p class="why">{{ q.why }}</p>{% endif %}
+</div>
+{% endmacro %}
+<div class="wrap">
+  <div class="eyebrow">Отчёт о проверке требований</div>
+  <h1>{{ p.document }}</h1>
+  <div class="meta"><span>{{ p.date }}</span><span>{{ p.model }}</span><span>{{ p.agent }}</span></div>
+  <nav class="toc"><a href="#passport">Паспорт</a><a href="#summary">Сводка</a><a href="#slicing">Нарезка</a><a href="#single">Каждое требование</a><a href="#set">Набор</a>{% if minor %}<a href="#minor">Мелкие</a>{% endif %}<a href="#questions">Вопросы автору</a></nav>
+
+  {% if p.demo %}<div class="demo"><b>Демо-режим.</b> Отчёт собран эвристиками без ИИ, только для проверки интерфейса. Для сдачи запустите агента с моделью.</div>{% endif %}
+
+  <div class="verdict {{ verdict.level }}"><b>{{ verdict.label }}</b><p>{{ verdict.reason }}</p></div>
+
+  <div class="nums">
+    <div><b>{{ summary.requirements }}</b><span>требований</span></div>
+    <div><b>{{ summary.findings }}</b><span>нарушений</span></div>
+    <div class="c"><b>{{ summary.by_severity["критичная"] }}</b><span>критичных</span></div>
+    <div class="h"><b>{{ summary.by_severity["высокая"] }}</b><span>высоких</span></div>
+    <div><b>{{ summary.questions }}</b><span>вопросов автору</span></div>
+  </div>
+
+  {% if priorities %}
+  <h3>Исправить в первую очередь</h3>
+  <ol class="top">
+    {% for f in priorities %}<li><div><a href="#{{ f.id }}">{{ f.id }}</a> {{ f.title | sent }} <span class="w">{{ where(f) }}</span></div></li>{% endfor %}
+  </ol>
+  {% endif %}
+
+  {% if p.warnings %}
+  <div class="warn"><b>Прогон неполный.</b><ul>{% for w in p.warnings %}<li>{{ w }}</li>{% endfor %}</ul></div>
+  {% endif %}
+
+  <section id="passport">
+    <h2>1. Паспорт прогона</h2>
+    <dl class="pass">
+      <dt>Документ</dt><dd>{{ p.document }} ({{ p.file }})</dd>
+      <dt>Дата</dt><dd>{{ p.date }}</dd>
+      <dt>Модель</dt><dd>{{ p.model }}{% if p.provider != "нет" %}, {{ p.provider }}{% endif %}{% if p.settings %}; {{ p.settings }}{% endif %}</dd>
+      <dt>Версия агента</dt><dd>{{ p.agent }}</dd>
+      <dt>Проверка набора</dt><dd>{{ p.mode }}</dd>
+      <dt>Прогон</dt><dd>{{ p.duration }} с, запросов к модели {{ p.llm_calls }} (из кэша {{ p.cached_calls }}, сбоев {{ p.failed_calls }})</dd>
+      <dt>Стандарты</dt><dd>ISO/IEC/IEEE 29148:2018 (п. 5.2.5, 5.2.6), IEEE Std 830-1998 (п. 4.3)</dd>
+    </dl>
+  </section>
+
+  <section id="summary">
+    <h2>2. Сводка</h2>
+    <ul class="sum">
+      <li>Требований <b>{{ summary.requirements }}</b> (с номером в документе {{ summary.with_doc_id }}), с замечаниями {{ summary.reqs_with_issues }}{% if summary.unchecked %}, не проверено {{ summary.unchecked }}{% endif %}.</li>
+      <li>Нарушений <b>{{ summary.findings }}</b>: критичных {{ summary.by_severity["критичная"] }}, высоких {{ summary.by_severity["высокая"] }}, средних {{ summary.by_severity["средняя"] }}, низких {{ summary.by_severity["низкая"] }}. Критик отсеял {{ summary.dropped }} из {{ p.raw_findings }} сырых находок.</li>
+      {% for cat, items in critical_kinds.items() %}<li>{{ cat | capitalize }}, критичные и высокие: {% if items %}{% for f in items %}<a href="#{{ f.id }}">{{ f.id }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% else %}<span class="ok">нет</span>{% endif %}</li>{% endfor %}
+      <li>Вопросов автору {{ summary.questions }}: {{ summary.questions_defect }} по дефектам, {{ summary.questions_gap }} по пробелам.</li>
+    </ul>
+  </section>
+
+  <section id="slicing">
+    <h2>3. Нарезка требований <small>{{ cards | length }}</small></h2>
+    <div class="box"><table>
+      <thead><tr><th>ID</th><th>В документе</th><th class="c">Стр.</th><th>Цитата</th></tr></thead>
+      <tbody>{% for c in cards %}<tr><td class="id">{{ c.id }}</td><td class="id">{{ c.label() }}</td><td class="n">{{ c.line }}</td><td class="q">{{ c.quote }}{% if not c.quote_verified %} <span class="w">(не найдено дословно)</span>{% endif %}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+
+  <section id="single">
+    <h2>4. Проверка каждого требования <small>ISO 29148, п. 5.2.5</small></h2>
+    <div class="box"><table>
+      <thead><tr><th>ID</th><th>В документе</th>{% for c in CRITERIA %}<th class="c" title="{{ c }}">{{ CRIT_SHORT[loop.index0] }}</th>{% endfor %}<th>Замечания</th></tr></thead>
+      <tbody>{% for r in rows %}<tr><td class="id">{{ r.card.id }}</td><td class="id">{{ r.card.label() }}</td>{% for n in CRITERIA %}<td class="c">{% if r.error %}<span class="d" title="не проверено">?</span>{% elif n in r.marks %}<span class="x {{ r.marks[n] }}" title="{{ n }}: {{ r.marks[n] }}">✕</span>{% else %}<span class="d">·</span>{% endif %}</td>{% endfor %}<td>{% for f in r.findings %}<a href="#{{ f.id }}">{{ f.id }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    <p class="legend">{% for n in CRITERIA %}<b>{{ CRIT_SHORT[loop.index0] }}</b> {{ n }}{% if not loop.last %} · {% endif %}{% endfor %}. Крестик: нарушение подтверждено цитатой, цвет по критичности.</p>
+    {% if major_single %}<h3>Замечания к требованиям</h3>{% for f in major_single %}{{ finding(f) }}{% endfor %}{% endif %}
+  </section>
+
+  <section id="set">
+    <h2>5. Проверка набора <small>ISO 29148, п. 5.2.6; IEEE 830, п. 4.3</small></h2>
+    <div class="box" style="max-height:none"><table>
+      <thead><tr><th>Свойство</th><th>Источник</th><th>Результат</th></tr></thead>
+      <tbody>{% for c in set_criteria %}<tr><td>{{ c.name }}</td><td class="q">{{ c.ref }}</td><td>{% if c.ok %}<span class="ok">нарушений нет</span>{% else %}{{ c.count }}: {% for i in c.ids[:10] %}<a href="#{{ i }}">{{ i }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% if c.ids | length > 10 %} и ещё {{ c.ids | length - 10 }}{% endif %}{% endif %}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% if major_set %}<h3>Замечания к набору</h3>{% for f in major_set %}{{ finding(f) }}{% endfor %}{% endif %}
+  </section>
+
+  {% if minor %}
+  <section id="minor">
+    <h2>6. Мелкие замечания <small>низкая критичность</small></h2>
+    <div class="box"><table>
+      <thead><tr><th>ID</th><th>Где</th><th>Что не так</th><th>Исправить</th></tr></thead>
+      <tbody>{% for f in minor %}<tr id="{{ f.id }}"><td class="id">{{ f.id }}</td><td class="q">{{ where(f) }}</td><td>{{ f.title }}</td><td class="q">{{ f.fix | short(180) }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+  {% endif %}
+
+  <section id="questions">
+    <h2>{% if minor %}7{% else %}6{% endif %}. Вопросы автору документа <small>выберите один вариант</small></h2>
+    {% if q_defect %}<h3>По найденным дефектам</h3><div class="qs">{% for q in q_defect %}{{ question(q) }}{% endfor %}</div>{% endif %}
+    {% if q_gap %}<h3>Пробелы: о чём документ молчит</h3><div class="qs">{% for q in q_gap %}{{ question(q) }}{% endfor %}</div>{% endif %}
+    {% if not questions %}<p class="lead">Вопросов нет.</p>{% endif %}
+  </section>
+
+  {% if dropped %}
+  <details>
+    <summary>Что отсеял критик ({{ dropped | length }})</summary>
+    <div class="box" style="margin-top:10px"><table>
+      <thead><tr><th>Находка</th><th>Кто нашёл</th><th>Причина</th><th>Текст</th></tr></thead>
+      <tbody>{% for d in dropped %}<tr><td class="id">{{ d.fid }}</td><td class="q">{{ d.source }}</td><td>{{ d.reason }}</td><td class="q">{{ d.problem | short(200) }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </details>
+  {% endif %}
+
+  <footer>Отчёт сформирован автоматически агентом ReqCheck ({{ p.agent }}). Данные прогона: JSON рядом с отчётом; журнал запросов к ИИ: файл .llm.json.</footer>
+</div>
+</body>
+</html>
