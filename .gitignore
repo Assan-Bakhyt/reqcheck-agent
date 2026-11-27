@@ -44,3 +44,5 @@ make_report_log.txt
 requirements-ui.txt
 run.command
 publish_v12.bat
+make_report_fresh.bat
+.cache_prev*/
