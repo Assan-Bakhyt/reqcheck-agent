@@ -254,12 +254,27 @@ class LLMClient:
             self._cool_until = max(self._cool_until, time.monotonic() + seconds)
 
     @staticmethod
-    def _retry_after(e) -> float | None:
+    def _err_text(e) -> str:
+        """Текст ошибки вместе с телом ответа. Gemini присылает тело списком, и SDK кладёт в str(e)
+        только «Error code: 400»: без тела агент не узнает, что именно не понравилось провайдеру."""
+        body = ""
+        try:
+            body = e.response.text or ""
+        except Exception:
+            pass
+        return f"{e} {body}".lower()
+
+    @classmethod
+    def _retry_after(cls, e) -> float | None:
         try:
             v = e.response.headers.get("retry-after")
-            return float(v) if v else None
+            if v:
+                return float(v)
         except Exception:
-            return None
+            pass
+        # Gemini пишет паузу в теле: "retryDelay": "30s"
+        m = re.search(r'"retrydelay":\s*"(\d+(?:\.\d+)?)s"', cls._err_text(e))
+        return float(m.group(1)) if m else None
 
     # --- вызов ---
     def _call(self, messages: list[dict], max_tokens: int, rec: dict | None = None) -> tuple[str, int, int]:
@@ -313,7 +328,7 @@ class LLMClient:
                 return content, pt_total, ct_total
             except BadRequestError as e:
                 # смотрим на то, что ушло именно в этом запросе: параллельный поток мог уже снять флаг
-                msg = str(e).lower()
+                msg = self._err_text(e)
                 if "extra_body" in kwargs and "reasoning" in msg:
                     self.reasoning = None  # модель не принимает настройку рассуждений
                     tr.event(rec, "провайдер не принял параметр reasoning, отключаю")
@@ -322,11 +337,14 @@ class LLMClient:
                     self.seed = None
                     tr.event(rec, "провайдер не принял параметр seed, отключаю")
                     continue
-                if "response_format" in kwargs and ("response_format" in msg or "json" in msg):
+                # не просто «json»: Gemini начинает любую ошибку параметра с «Invalid JSON payload received»
+                if "response_format" in kwargs and any(k in msg for k in ("response_format", "json_object",
+                                                                          "json mode", "json_mode")):
                     self.json_mode = False  # провайдер не понимает JSON-режим: просим JSON только словами
                     tr.event(rec, "провайдер не понимает JSON-режим, прошу JSON словами")
                     continue
-                raise LLMError(f"Запрос отклонён провайдером: {e}") from e
+                detail = re.sub(r"\s+", " ", getattr(getattr(e, "response", None), "text", "") or "")[:300]
+                raise LLMError(f"Запрос отклонён провайдером: {e}" + (f" ({detail})" if detail else "")) from e
             except APIStatusError as e:
                 last_err = e
                 if e.status_code in (401, 403):
@@ -336,8 +354,8 @@ class LLMClient:
                 if e.status_code == 402:
                     raise LLMFatal("У провайдера закончился баланс (402).") from e
                 if e.status_code == 429:
-                    msg = str(e).lower()
-                    if "per day" in msg or "perday" in msg or "daily" in msg:
+                    msg = self._err_text(e)
+                    if any(k in msg for k in ("per day", "perday", "per-day", "daily")):
                         raise LLMFatal("Исчерпан дневной лимит запросов у провайдера (429). Возьмите другой "
                                        "ключ или модель, либо повторите завтра: готовые ответы в кэше не "
                                        "пропадут.") from e
