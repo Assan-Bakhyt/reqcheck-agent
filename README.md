@@ -37,7 +37,7 @@ run.bat путь\к\требованиям.pdf reports\report.md
 
 **macOS / Linux**, одна команда:
 ```bash
-./run.sh путь/к/требованиям.pdf reports/report.md
+bash run.sh путь/к/требованиям.pdf reports/report.md
 ```
 
 При первом запуске скрипт сам создаст окружение `.venv`, поставит зависимости из `requirements.txt` и создаст файл `.env` из шаблона `.env.example`. Впишите в `.env` свой ключ в строку `LLM_API_KEY=` (на Windows Блокнот откроется сам) и запустите команду ещё раз, если скрипт попросит.
