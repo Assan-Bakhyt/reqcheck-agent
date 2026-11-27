@@ -299,27 +299,3 @@ class Question(BaseModel):
 
 class QuestionsResult(BaseModel):
     questions: list[Question] = Field(default_factory=list)
-
-
-class RevisedItem(BaseModel):
-    """Одна правка документа после ответов автора: было -> стало."""
-    req_id: str = ""  # REQ-NN; пусто, если это новое требование
-    section: str = ""  # для нового требования: куда его добавить
-    before: str = ""  # заполняет код: дословная цитата из документа
-    after: str
-    closes: list[str] = Field(default_factory=list)  # Д-NN
-    questions: list[str] = Field(default_factory=list)  # ВN
-    note: str = ""
-
-    @field_validator("closes", "questions", mode="before")
-    @classmethod
-    def _listify(cls, v):
-        if v is None:
-            return []
-        if isinstance(v, str):
-            return [x.strip() for x in v.split(",") if x.strip()]
-        return [str(x) for x in v]
-
-
-class RevisionResult(BaseModel):
-    items: list[RevisedItem] = Field(default_factory=list)

@@ -3,15 +3,19 @@
 Что он делает:
 - ходит в любой OpenAI-совместимый API (OpenRouter, Gemini, Ollama);
 - просит строгий JSON и проверяет ответ Pydantic-схемой;
-- при невалидном ответе переспрашивает модель (до 2 раз), при 429/5xx ждёт и повторяет;
+- при невалидном ответе переспрашивает модель (до 2 раз), при 5xx ждёт и повторяет;
+- при 429 (лимит запросов, частый на бесплатных ключах) ставит общую паузу для всех потоков и ждёт
+  столько, сколько просит провайдер (Retry-After), иначе с растущей задержкой;
 - кэширует удачные ответы на диск: повторный прогон даёт тот же результат и не стоит денег;
-- считает вызовы и токены по шагам и запоминает пример промпта для интерфейса;
-- ведёт журнал: каждый запрос к модели (кто спросил, что ушло, что вернулось) виден в интерфейсе как чат.
+- считает вызовы и токены по шагам;
+- ведёт журнал: каждый запрос к модели (кто спросил, что ушло, что вернулось) пишется рядом с отчётом
+  в файл .llm.json.
 """
 from __future__ import annotations
 
 import hashlib
 import json
+import random
 import re
 import threading
 import time
@@ -105,10 +109,9 @@ class Stats:
 STEP_AGENT = {
     "segment": "Аналитик-нарезчик",
     "single": "Рецензент требований",
-    "set": "Эксперт по набору",
+    "set": "Проверка набора",
     "critic": "Модератор ревью (критик)",
     "questions": "Аналитик по работе с заказчиком",
-    "revise": "Редактор требований",
 }
 
 
@@ -195,6 +198,8 @@ class LLMClient:
         # параметр reasoning понимает OpenRouter; другим провайдерам его не шлём
         r = settings.reasoning
         self.reasoning = r if (r and r != "off" and "openrouter" in settings.base_url.lower()) else None
+        self._cool_lock = threading.Lock()
+        self._cool_until = 0.0  # общая пауза после 429: до этого момента новые запросы не уходят
         self.client = OpenAI(
             base_url=settings.base_url,
             api_key=settings.api_key,
@@ -235,6 +240,27 @@ class LLMClient:
         return {"temperature": self.s.temperature, "seed": self.seed, "reasoning": self.reasoning or "off",
                 "json_mode": self.json_mode}
 
+    # --- лимиты провайдера ---
+    def _wait_cooldown(self) -> None:
+        while True:
+            with self._cool_lock:
+                left = self._cool_until - time.monotonic()
+            if left <= 0:
+                return
+            time.sleep(min(left, 5))
+
+    def _cool_down(self, seconds: float) -> None:
+        with self._cool_lock:
+            self._cool_until = max(self._cool_until, time.monotonic() + seconds)
+
+    @staticmethod
+    def _retry_after(e) -> float | None:
+        try:
+            v = e.response.headers.get("retry-after")
+            return float(v) if v else None
+        except Exception:
+            return None
+
     # --- вызов ---
     def _call(self, messages: list[dict], max_tokens: int, rec: dict | None = None) -> tuple[str, int, int]:
         """Один ответ модели. Обрезанный ответ (finish_reason=length) повторяем с вдвое большим лимитом:
@@ -245,7 +271,11 @@ class LLMClient:
         limit = max_tokens
         pt_total = ct_total = 0
         last_err: Exception | None = None
-        for attempt in range(4):
+        attempt = 0
+        rate_limited = 0
+        while attempt < 4:
+            attempt += 1
+            self._wait_cooldown()
             kwargs = dict(model=self.s.model, messages=messages, temperature=self.s.temperature, max_tokens=limit)
             if self.seed is not None:
                 kwargs["seed"] = self.seed
@@ -305,8 +335,22 @@ class LLMClient:
                     raise LLMFatal(f"Модель «{self.s.model}» не найдена у провайдера. Проверьте LLM_MODEL.") from e
                 if e.status_code == 402:
                     raise LLMFatal("У провайдера закончился баланс (402).") from e
+                if e.status_code == 429:
+                    msg = str(e).lower()
+                    if "per day" in msg or "perday" in msg or "daily" in msg:
+                        raise LLMFatal("Исчерпан дневной лимит запросов у провайдера (429). Возьмите другой "
+                                       "ключ или модель, либо повторите завтра: готовые ответы в кэше не "
+                                       "пропадут.") from e
+                    rate_limited += 1
+                    if rate_limited <= 8:
+                        attempt -= 1  # ожидание лимита не тратит обычные попытки
+                    wait = self._retry_after(e) or min(60.0, 5.0 * 2 ** (rate_limited - 1))
+                    wait = min(wait, 90.0) + random.uniform(0, 2)
+                    self._cool_down(wait)
+                    tr.event(rec, f"лимит запросов (429), жду {wait:.0f} с и повторяю")
+                    continue
                 tr.event(rec, f"ошибка провайдера {e.status_code}, жду и повторяю")
-                time.sleep(4 if e.status_code == 429 else 2)
+                time.sleep(2)
             except (APIConnectionError, APITimeoutError, LLMError) as e:
                 last_err = e
                 tr.event(rec, f"сбой связи: {type(e).__name__}, повторяю")

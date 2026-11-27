@@ -15,19 +15,8 @@ PKG = Path(__file__).resolve().parent
 load_dotenv(ROOT / ".env")
 
 
-DEFAULT_MODEL = "qwen/qwen3.8-flash"
-
-# Готовые модели для выпадающего списка в интерфейсе (цены OpenRouter за 1 млн токенов: вход / выход).
-MODEL_PRESETS = [
-    {"id": "qwen/qwen3.8-flash", "name": "Qwen3.8 Flash", "note": "быстрая, по умолчанию", "price": "$0.15 / $0.47"},
-    {"id": "qwen/qwen3.8-omni-flash", "name": "Qwen3.8 Omni Flash", "note": "та же цена, мультимодальная",
-     "price": "$0.15 / $0.47"},
-    {"id": "deepseek/deepseek-v4-pro-0813", "name": "DeepSeek V4 Pro", "note": "сильнее, медленнее",
-     "price": "$0.11 / $4.44"},
-    {"id": "qwen/qwen3.8-max-0902", "name": "Qwen3.8 Max", "note": "самая сильная, дорогая", "price": "$2 / $6"},
-    {"id": "deepseek/deepseek-v4.1-flash-1017", "name": "DeepSeek V4.1 Flash", "note": "самая дешёвая",
-     "price": "$0.04 / $0.50"},
-]
+# Модель, на которой собран отчёт в репозитории. Другую можно указать в .env (LLM_MODEL) или флагом --model.
+DEFAULT_MODEL = "qwen/qwen3.8-omni-flash"
 
 
 def _env(name: str, default: str = "") -> str:
@@ -46,7 +35,6 @@ class Settings:
     json_mode: bool
     reasoning: str
     seed: int | None
-    port: int
     cache_dir: Path
 
     @property
@@ -77,7 +65,6 @@ def get_settings(model_override: str | None = None) -> Settings:
         json_mode=_env("LLM_JSON_MODE", "1") not in ("0", "false", "no"),
         reasoning=_env("LLM_REASONING", "low").lower(),
         seed=int(_env("LLM_SEED", "7")) if _env("LLM_SEED", "7").lstrip("-").isdigit() else None,
-        port=int(_env("PORT", "8000")),
         cache_dir=ROOT / ".cache" / "llm",
     )
 

@@ -26,3 +26,21 @@ install_log.txt
 publish_github.bat
 publish_log.txt
 commit_msg.txt
+
+# локальные инструменты разработчика (в сдачу не входят: по ТЗ нужна только команда CLI)
+reqcheck/server.py
+reqcheck/web/
+reqcheck/revise.py
+reqcheck/journal.py
+reqcheck/demo_llm.py
+reqcheck/prompts/revise.md
+tests/
+samples/
+docs/ui.png
+report/revised-example.md
+ui.bat
+make_report.bat
+make_report_log.txt
+requirements-ui.txt
+run.command
+publish_v12.bat

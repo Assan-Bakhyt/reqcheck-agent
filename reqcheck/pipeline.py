@@ -11,7 +11,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from .check_set import HYBRID_ROLES, PIPELINE_CHECKS, check_set
+from .check_set import PIPELINE_CHECKS, check_set
 from .check_single import check_each
 from .config import Settings, agent_version
 from .critic import critic
@@ -29,7 +29,7 @@ STEPS = [
     ("segment", "Нарезка", "ai", "Аналитик-нарезчик: заводит на каждое требование карточку с номером, цитатой и местом. Код проверяет, что цитата дословно есть в документе."),
     ("lint", "Линтер", "code", "Линтер (код, без ИИ): ловит то, что видно простыми правилами (заглушки, пустые разделы, GET для изменения, коды ответа), и подсказывает рецензентам подозрительные слова."),
     ("single", "ИИ: каждое отдельно", "ai", "Рецензент требований: проверяет каждую карточку по 9 критериям ISO 29148 (п. 5.2.5), по запросу на карточку."),
-    ("set", "ИИ: всё вместе", "ai", "Команда экспертов (бизнес-аналитик, QA-инженер, архитектор, специалист по ИБ, методолог) смотрит на набор целиком после шага 4 и ищет противоречия и пробелы между пунктами, каждый в своей зоне."),
+    ("set", "ИИ: всё вместе", "ai", "Пять тематических проверок набора целиком (противоречия, пропуски, термины, согласованность частей, приёмка и трассируемость). Запускаются после шага 4, видят его находки и ищут проблемы между пунктами."),
     ("critic", "Критик", "mix", "Модератор ревью: код проверяет цитаты, ИИ склеивает дубли от разных участников, отсеивает ошибки и придирки, выравнивает критичность."),
     ("questions", "Вопросы", "ai", "Аналитик по работе с заказчиком: готовит закрытые вопросы автору ТЗ с вариантами ответа, по дефектам и по пробелам."),
     ("report", "Отчёт", "code", "Отчёт (код, без ИИ): собирает всё в report.md, report.html и report.json по структуре из ТЗ."),
@@ -74,7 +74,6 @@ class StepState:
 @dataclass
 class Job:
     id: str
-    mode: str
     model: str
     demo: bool
     doc_name: str
@@ -104,7 +103,7 @@ class Job:
                     d.pop("output")
                     d.pop("prompt")
                 steps.append(d)
-            return {"id": self.id, "mode": self.mode, "model": self.model, "demo": self.demo,
+            return {"id": self.id, "model": self.model, "demo": self.demo,
                     "doc_name": self.doc_name, "created": self.created, "status": self.status,
                     "error": self.error, "steps": steps, "result": self.result, "log": self.log[-200:],
                     "duration": round((self.finished or time.time()) - self.started, 1) if self.started else None,
@@ -116,8 +115,8 @@ class Job:
             self.log.append({"t": datetime.now().strftime("%H:%M:%S"), "text": text})
 
 
-def new_job(doc_name: str, out_md: str, mode: str, model: str, demo: bool) -> Job:
-    return Job(id=uuid.uuid4().hex[:10], mode=mode, model=model, demo=demo, doc_name=doc_name, out_md=out_md)
+def new_job(doc_name: str, out_md: str, model: str, demo: bool) -> Job:
+    return Job(id=uuid.uuid4().hex[:10], model=model, demo=demo, doc_name=doc_name, out_md=out_md)
 
 
 def run_pipeline(job: Job, input_path: str | Path, llm, settings: Settings | None = None,
@@ -204,17 +203,16 @@ def run_pipeline(job: Job, input_path: str | Path, llm, settings: Settings | Non
 
         # 5. Набор целиком: ждёт шаг 4 и видит его находки, чтобы не повторять их и искать проблемы МЕЖДУ пунктами
         current = "set"
-        tasks = HYBRID_ROLES if job.mode == "hybrid" else PIPELINE_CHECKS
+        tasks = PIPELINE_CHECKS
         known = lint_findings + single_findings
-        start("set", {"mode": "гибрид: команда экспертов" if job.mode == "hybrid" else "пайплайн: тематические проверки",
+        start("set", {"mode": "тематические проверки",
                       "tasks": [{"name": k, "focus": v} for k, v in tasks.items()],
                       "known_findings": len(known), "cards": len(cards)})
-        per_task, set_findings = check_set(doc, cards, known, llm, mode=job.mode, workers=workers,
+        per_task, set_findings = check_set(doc, cards, known, llm, workers=workers,
                                            progress=progress_of("set"))
         failed_tasks = [t["check"] for t in per_task if t.get("error")]
         finish("set", {"tasks": per_task, "findings": set_findings},
-               f"+{len(set_findings)} замечаний от {len(tasks) - len(failed_tasks)} из {len(tasks)} " +
-               ("экспертов" if job.mode == "hybrid" else "проверок") +
+               f"+{len(set_findings)} замечаний от {len(tasks) - len(failed_tasks)} из {len(tasks)} проверок" +
                (f", упали: {', '.join(failed_tasks)}" if failed_tasks else ""))
 
         # 6. Критик
@@ -257,7 +255,7 @@ def run_pipeline(job: Job, input_path: str | Path, llm, settings: Settings | Non
         passport = {
             "document": doc.title, "file": job.doc_name, "date": datetime.now().strftime("%d.%m.%Y %H:%M"),
             "model": llm.model_name, "provider": settings.provider if settings and not llm.is_demo else "нет",
-            "agent": agent_version(), "mode": ("гибрид: команда экспертов (бизнес-аналитик, QA-инженер, системный архитектор, специалист по ИБ, методолог требований)") if job.mode == "hybrid" else "пайплайн: тематические проверки",
+            "agent": agent_version(), "mode": "5 тематических проверок: " + ", ".join(PIPELINE_CHECKS),
             "duration": round(job.finished - job.started, 1), "llm_calls": job.stats["calls"],
             "tokens": job.stats["prompt_tokens"] + job.stats["completion_tokens"], "demo": llm.is_demo,
             "failed_calls": job.stats.get("failed", 0), "cached_calls": job.stats.get("cached", 0),
