@@ -285,3 +285,13 @@ details.more[open]>summary::before{content:"−"}
   .nums{grid-template-columns:repeat(3,1fr)}
   .nums div:nth-child(4){border-left:0;padding-left:0}
 }
+.tasks.wide{grid-template-columns:1fr}
+.revs{display:grid;gap:10px;margin-top:14px}
+.rev{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.rev .qh{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute);margin-bottom:8px}
+.rev .qh .id{font-family:var(--mono);color:var(--ink);font-weight:500}
+.rev p{margin:6px 0 0;font-size:13px;line-height:1.55}
+.rev p b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-weight:600;margin-bottom:2px}
+.rev .was{color:var(--mute)}
+.rev .now{color:var(--ink);padding:8px 10px;background:var(--okSoft);border-radius:8px}
+.rev .why{font-size:12px;color:var(--mute)}

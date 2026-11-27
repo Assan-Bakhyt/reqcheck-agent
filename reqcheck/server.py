@@ -15,7 +15,7 @@ import webbrowser
 from datetime import datetime
 from pathlib import Path
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import Body, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
@@ -23,7 +23,8 @@ from . import __version__
 from .config import MODEL_PRESETS, PKG, ROOT, agent_version, get_settings
 from .demo_llm import DemoLLM
 from .journal import to_markdown
-from .llm import LLMClient, LLMError
+from .llm import LLMClient, LLMError, LLMFatal
+from .revise import revise, to_markdown as revise_md
 from .loader import SUPPORTED
 from .pipeline import Job, new_job, run_pipeline, save_job_json
 
@@ -74,11 +75,11 @@ def config():
 
 
 @app.post("/api/run")
-async def run(file: UploadFile | None = File(None), sample: bool = Form(False), mode: str = Form("pipeline"),
+async def run(file: UploadFile | None = File(None), sample: bool = Form(False), mode: str = Form("hybrid"),
               demo: bool = Form(False), model: str = Form("")):
     if any(j.status == "running" for j in JOBS.values()):
         raise HTTPException(409, "Уже идёт прогон. Дождитесь окончания.")
-    mode = "hybrid" if mode == "hybrid" else "pipeline"
+    mode = "pipeline" if mode == "pipeline" else "hybrid"
     settings = get_settings(model or None)
     try:
         llm = DemoLLM() if demo else LLMClient(settings)
@@ -143,11 +144,11 @@ def job_step(job_id: str, key: str):
 @app.get("/api/jobs/{job_id}/file/{kind}")
 def job_file(job_id: str, kind: str, download: int = 0):
     job = _job(job_id)
-    if not job.result or kind not in ("md", "html", "json"):
+    if not job.result or kind not in ("md", "html", "json", "revised") or kind not in job.result.get("files", {}):
         raise HTTPException(404, "Отчёт ещё не готов")
     path = Path(job.result["files"][kind])
     media = {"md": "text/markdown; charset=utf-8", "html": "text/html; charset=utf-8",
-             "json": "application/json"}[kind]
+             "json": "application/json", "revised": "text/markdown; charset=utf-8"}[kind]
     if download:
         return FileResponse(path, media_type=media, filename=path.name)
     return FileResponse(path, media_type=media)
@@ -185,6 +186,32 @@ def llm_export(job_id: str, fmt: str = "json"):
     body = json.dumps({"job": job.id, "document": job.doc_name, "model": job.model, "mode": job.mode,
                        "items": items}, ensure_ascii=False, indent=1)
     return Response(body, media_type="application/json", headers=_attachment(stem + ".json"))
+
+
+@app.post("/api/jobs/{job_id}/revise")
+def revise_job(job_id: str, body: dict = Body(...)):
+    """Ответы автора на вопросы -> черновик исправленных требований (было / стало)."""
+    job = _job(job_id)
+    if job.status != "done" or not job.ctx:
+        raise HTTPException(409, "Прогон ещё не закончен")
+    answers = {str(k): str(v) for k, v in (body.get("answers") or {}).items() if str(v).strip()}
+    if not answers:
+        raise HTTPException(400, "Нет ответов: выберите хотя бы один вариант")
+    ctx = job.ctx
+    try:
+        items = revise(ctx["doc"], ctx["cards"], ctx["final"], ctx["questions"], answers, job.llm)
+    except LLMFatal as e:
+        raise HTTPException(400, str(e)) from e
+    except LLMError as e:
+        raise HTTPException(502, f"Модель не ответила: {e}") from e
+    text = revise_md(ctx["doc"], items, ctx["cards"], answers, ctx["questions"])
+    path = Path(job.out_md).with_suffix(".revised.md")
+    path.write_text(text, encoding="utf-8")
+    job.result.setdefault("files", {})["revised"] = str(path)
+    by_id = {c.id: c for c in ctx["cards"]}
+    return {"items": [it.model_dump() | {"label": by_id[it.req_id].label() if it.req_id else "",
+                                         "line": by_id[it.req_id].line if it.req_id else None} for it in items],
+            "file": f"/api/jobs/{job.id}/file/revised?download=1"}
 
 
 def _attachment(name: str) -> dict:

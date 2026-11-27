@@ -24,7 +24,7 @@ def main(argv: list[str] | None = None) -> int:
                                  description="Агент проверки требований: читает документ и пишет отчёт.")
     ap.add_argument("input", help="путь к файлу требований (.pdf, .docx, .md, .txt)")
     ap.add_argument("output", help="путь к файлу отчёта (.md). Рядом появятся .html и .json")
-    ap.add_argument("--mode", choices=["pipeline", "hybrid"], default="pipeline",
+    ap.add_argument("--mode", choices=["pipeline", "hybrid"], default="hybrid",
                     help="проверка набора: pipeline (5 тематических проверок) или hybrid (4 роли-эксперта)")
     ap.add_argument("--model", default=None, help="ID модели (по умолчанию LLM_MODEL из .env)")
     ap.add_argument("--demo", action="store_true", help="демо без ИИ и без ключа (не для сдачи)")

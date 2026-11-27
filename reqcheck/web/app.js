@@ -10,17 +10,17 @@ const store = {
 };
 
 const KIND = {ai: 'ИИ', code: 'код', mix: 'код + ИИ'};
-const STEP_NO = {segment: 2, single: 4, set: 5, critic: 6, questions: 7};
-const STEP_NAME = {segment: 'Нарезка', single: 'Каждое отдельно', set: 'Всё вместе', critic: 'Критик', questions: 'Вопросы'};
+const STEP_NO = {segment: 2, single: 4, set: 5, critic: 6, questions: 7, revise: 9};
+const STEP_NAME = {segment: 'Нарезка', single: 'Каждое отдельно', set: 'Всё вместе', critic: 'Критик', questions: 'Вопросы', revise: 'Правки по ответам'};
 const CRIT = ['необходимое','уместное','однозначное','полное','единичное','выполнимое','проверяемое','корректное','по шаблону'];
 const CRIT_SHORT = ['Нб','Ум','Од','Пл','Ед','Вп','Пв','Кр','Шб'];
 const MODE_HINT = {
   pipeline: 'Пайплайн: пять тематических проверок набора (противоречия, пропуски, термины, согласованность частей, приёмка).',
-  hybrid: 'Гибрид: четыре роли-эксперта смотрят на набор (бизнес-аналитик, тестировщик, архитектор, безопасник).'
+  hybrid: 'Гибрид (рекомендуем): команда из пяти экспертов проверяет набор после рецензентов: бизнес-аналитик, QA-инженер, системный архитектор, специалист по ИБ, методолог требований.'
 };
 const STATUS = {ok: 'ответ принят', cached: 'из кэша', error: 'сбой', invalid: 'невалидный JSON', running: 'в работе'};
 
-let cfg = null, file = null, useSample = false, mode = 'pipeline', demo = false, model = '';
+let cfg = null, file = null, useSample = false, mode = 'hybrid', demo = false, model = '';
 let jobId = null, job = null, view = 'steps', sel = 'load', pinned = false, tab = 'out', cache = {}, rendered = '', polling = false;
 let calls = [], llmFilter = 'all', llmQuery = '', llmSel = null, llmFollow = true, recCache = {}, chatKey = '', chatN = null;
 let answers = {};
@@ -308,8 +308,8 @@ const IN = {
   single: i => note(`На каждую из ${i.cards} карточек отдельный запрос, по ${i.workers} параллельно. В запросе весь документ для контекста, карточка, подсказки линтера и 9 критериев.`) +
     `<h4>Критерии ISO/IEC/IEEE 29148, п. 5.2.5</h4>${kv((i.criteria || []).map(c => [c.about, c.name]))}` +
     `<h4>Подсказки линтера (${(i.hints || []).length})</h4>` + hintsTable(i.hints),
-  set: i => note(`${esc(i.mode)}. Все ${i.cards} карточек и весь документ; ${esc(i.parallel || '')}.`) +
-    `<div class="tasks">${(i.tasks || []).map(t => `<div><b>${esc(t.name)}</b>${esc(t.focus)}</div>`).join('')}</div>`,
+  set: i => note(`${esc(i.mode)}. Шаг ждёт окончания шага 4: на вход весь документ, ${i.cards} карточек и ${i.known_findings} уже найденных замечаний, чтобы эксперты не повторяли их и искали проблемы между пунктами. Эксперты работают параллельно, каждый в своей зоне.`) +
+    `<div class="tasks wide">${(i.tasks || []).map(t => `<div><b>${esc(t.name)}</b><span style="white-space:pre-line">${esc(t.focus)}</span></div>`).join('')}</div>`,
   critic: i => note(`${(i.findings || []).length} сырых находок от шагов 3, 4 и 5. Среди них дубли и, возможно, выдуманные цитаты.`) +
     `<div class="box"><table><thead><tr><th>fid</th><th>Кто нашёл</th><th>Требования</th><th>Критичность</th><th>Проблема</th></tr></thead><tbody>${
       (i.findings || []).map(f => `<tr><td class="id">${esc(f.fid)}</td><td>${esc(f.source)}</td><td class="id">${esc((f.req_ids || []).join(', ') || 'документ')}</td><td>${sev(f.severity)}</td><td class="q">${esc(f.problem)}</td></tr>`).join('')}</tbody></table></div>`,
@@ -485,8 +485,11 @@ async function renderResult() {
     <div class="res-sec"><h3>Вопросы автору документа</h3><p class="lead">Выберите ответы: их можно скачать и отправить автору ТЗ.</p>
       <div class="qs" id="qs">${questions.map(q => qcard(q, true)).join('') || '<p class="empty">Вопросов нет.</p>'}</div>
       ${questions.length ? `<div class="ans-bar"><button class="btn" type="button" id="ansDl">Скачать ответы .md</button><button class="btn" type="button" id="ansCopy">Скопировать</button><span id="ansInfo"></span></div>` : ''}</div>
+${questions.length ? `<div class="res-sec"><h3>Переписать требования по ответам</h3><p class="lead">Агент возьмёт ваши ответы и предложит новые формулировки затронутых требований: было из документа дословно, стало только на основе ответов.</p>
+      <div class="ans-bar" style="margin-top:0"><button class="btn pri" type="button" id="revBtn">Переписать требования</button><span id="revInfo"></span></div><div id="rev"></div></div>` : ''}
     <details class="more"><summary>Отчёт на этой странице</summary><div class="frame"><iframe src="${base}/html" title="Отчёт" loading="lazy"></iframe></div></details>`;
   updateAnsInfo();
+  $('#revBtn')?.addEventListener('click', runRevise);
   $('#ansDl')?.addEventListener('click', () => download(`answers-${jobId}.md`, answersMd(), 'text/markdown'));
   $('#ansCopy')?.addEventListener('click', async () => { try { await navigator.clipboard.writeText(answersMd()); $('#ansInfo').textContent = 'Скопировано'; } catch {} });
 }
@@ -509,6 +512,39 @@ $('#v-result').addEventListener('input', e => {
 function updateAnsInfo() {
   const n = questions.filter(q => answers[q.id] && answers[q.id].opt != null).length;
   if ($('#ansInfo')) $('#ansInfo').textContent = `Отвечено ${n} из ${questions.length}`;
+}
+function answerTexts() {
+  const out = {};
+  questions.forEach(q => {
+    const a = answers[q.id] || {}, opts = [...(q.options || []), 'Другое'];
+    if (a.opt == null) return;
+    out[q.id] = a.opt === opts.length - 1 ? (a.other || '').trim() : opts[a.opt];
+  });
+  Object.keys(out).forEach(k => { if (!out[k]) delete out[k]; });
+  return out;
+}
+async function runRevise() {
+  const ans = answerTexts();
+  if (!Object.keys(ans).length) { $('#revInfo').textContent = 'Сначала выберите ответы хотя бы на один вопрос.'; return; }
+  const btn = $('#revBtn');
+  btn.disabled = true; btn.textContent = 'Агент переписывает...';
+  $('#revInfo').textContent = `Ответов: ${Object.keys(ans).length}. Обычно это занимает 20-60 секунд.`;
+  try {
+    const r = await fetch(`/api/jobs/${jobId}/revise`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({answers: ans})});
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || 'ошибка');
+    $('#revInfo').innerHTML = d.items.length ? `Правок: ${d.items.length}. <a href="${d.file}">Скачать .md</a>` : 'Модель не предложила правок по этим ответам.';
+    $('#rev').innerHTML = `<div class="revs">${d.items.map(it => `<div class="rev">
+      <div class="qh"><span class="id">${it.req_id ? esc(it.req_id) : 'новое'}</span><span>${it.req_id ? esc(it.label) + (it.line ? ' · стр. ' + it.line : '') : 'раздел «' + esc(it.section || 'уточнить') + '»'}</span>
+      ${it.closes.length ? `<span>закрывает ${esc(it.closes.join(', '))}</span>` : ''}${it.questions.length ? `<span>по ответам ${esc(it.questions.join(', '))}</span>` : ''}</div>
+      ${it.before ? `<p class="was"><b>Было</b>${esc(it.before)}</p>` : ''}<p class="now"><b>Стало</b>${esc(it.after)}</p>
+      ${it.note ? `<p class="why">${esc(it.note)}</p>` : ''}</div>`).join('')}</div>`;
+    loadCalls();
+  } catch (e) {
+    $('#revInfo').textContent = 'Не получилось: ' + e.message;
+  } finally {
+    btn.disabled = false; btn.textContent = 'Переписать требования';
+  }
 }
 function answersMd() {
   const lines = [`# Ответы на вопросы по документу «${job.doc_name}»`, ''];

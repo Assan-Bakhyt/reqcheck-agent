@@ -103,11 +103,12 @@ class Stats:
 
 # кто в агенте отправляет запрос на каждом шаге (для журнала)
 STEP_AGENT = {
-    "segment": "Нарезчик",
-    "single": "Рецензент требования",
+    "segment": "Аналитик-нарезчик",
+    "single": "Рецензент требований",
     "set": "Эксперт по набору",
-    "critic": "Критик",
-    "questions": "Аналитик вопросов",
+    "critic": "Модератор ревью (критик)",
+    "questions": "Аналитик по работе с заказчиком",
+    "revise": "Редактор требований",
 }
 
 
@@ -118,9 +119,10 @@ class Transcript:
         self.lock = threading.Lock()
         self.items: list[dict] = []
 
-    def open(self, step: str, label: str, model: str, messages: list[dict], max_tokens: int, params: dict) -> dict:
+    def open(self, step: str, label: str, model: str, messages: list[dict], max_tokens: int, params: dict,
+             agent: str = "") -> dict:
         rec = {
-            "n": 0, "step": step, "label": label, "agent": STEP_AGENT.get(step, step), "model": model,
+            "n": 0, "step": step, "label": label, "agent": agent or STEP_AGENT.get(step, step), "model": model,
             "t": time.strftime("%H:%M:%S"), "started": time.time(), "ms": None, "status": "running",
             "cached": False, "messages": [dict(m) for m in messages], "events": [],
             "prompt_tokens": 0, "completion_tokens": 0, "max_tokens": max_tokens, "params": params,
@@ -314,11 +316,11 @@ class LLMClient:
         raise err
 
     def ask_json(self, step: str, system: str, user: str, schema: Type[T], max_tokens: int = 4000,
-                 label: str = "") -> T:
+                 label: str = "", agent: str = "") -> T:
         messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
         key = self._key(messages, max_tokens)
         tr = self.stats.transcript
-        rec = tr.open(step, label, self.s.model, messages, max_tokens, self.params)
+        rec = tr.open(step, label, self.s.model, messages, max_tokens, self.params, agent)
         raw = self._cache_get(key)
         cached = raw is not None
         if cached:

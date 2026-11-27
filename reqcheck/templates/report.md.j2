@@ -55,6 +55,16 @@
 - {{ cat | capitalize }} (критичные и высокие): {% if items %}{% for f in items %}{{ f.id }}{% if not loop.last %}, {% endif %}{% endfor %}{% else %}нет{% endif %}.
 {% endfor %}
 - Вопросов автору: {{ summary.questions }} ({{ summary.questions_defect }} по дефектам, {{ summary.questions_gap }} по пробелам).
+- Готовность: **{{ summary.ready }} из {{ summary.requirements }} требований ({{ summary.ready_pct }}%)** можно брать в работу без правок (на них нет критичных и высоких замечаний).
+
+Доля требований без нарушений по каждому критерию ISO/IEC/IEEE 29148, п. 5.2.5:
+
+|{% for c in summary.criteria_stats %} {{ c.name }} |{% endfor %}
+
+|{% for c in summary.criteria_stats %} :---: |{% endfor %}
+
+|{% for c in summary.criteria_stats %} {{ c.ok_pct }}% |{% endfor %}
+
 
 ## 3. Нарезка требований
 

@@ -59,6 +59,12 @@ dl.pass dt{color:var(--mute)}
 ul.sum{margin:0;padding:0;list-style:none}
 ul.sum li{padding:7px 0;border-bottom:1px solid var(--line2)}
 ul.sum li b{font-weight:600}
+.bars{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:6px 28px}
+.bar{display:grid;grid-template-columns:110px 1fr 42px;align-items:center;gap:10px;font-size:13px;color:var(--ink2)}
+.bar i{display:block;height:6px;border-radius:6px;background:var(--line2);overflow:hidden}
+.bar i b{display:block;height:100%;background:var(--ok);border-radius:6px}
+.bar i b.mid{background:var(--mid)}.bar i b.lo{background:var(--crit)}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
 .box{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
 .box::-webkit-scrollbar-thumb{border-color:var(--paper)}
 table{border-collapse:collapse;width:100%;font-size:13px}
@@ -181,7 +187,12 @@ footer{margin-top:64px;padding-top:16px;border-top:1px solid var(--line);font-si
       <li>Нарушений <b>{{ summary.findings }}</b>: критичных {{ summary.by_severity["критичная"] }}, высоких {{ summary.by_severity["высокая"] }}, средних {{ summary.by_severity["средняя"] }}, низких {{ summary.by_severity["низкая"] }}. Критик отсеял {{ summary.dropped }} из {{ p.raw_findings }} сырых находок.</li>
       {% for cat, items in critical_kinds.items() %}<li>{{ cat | capitalize }}, критичные и высокие: {% if items %}{% for f in items %}<a href="#{{ f.id }}">{{ f.id }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% else %}<span class="ok">нет</span>{% endif %}</li>{% endfor %}
       <li>Вопросов автору {{ summary.questions }}: {{ summary.questions_defect }} по дефектам, {{ summary.questions_gap }} по пробелам.</li>
+      <li>Готовность: <b>{{ summary.ready }} из {{ summary.requirements }} требований ({{ summary.ready_pct }}%)</b> можно брать в работу без правок: на них нет критичных и высоких замечаний.</li>
     </ul>
+    <h3>Доля требований без нарушений по критериям ISO 29148</h3>
+    <div class="bars">
+      {% for c in summary.criteria_stats %}<div class="bar"><span>{{ c.name }}</span><i><b style="width:{{ c.ok_pct }}%" class="{% if c.ok_pct < 80 %}lo{% elif c.ok_pct < 95 %}mid{% endif %}"></b></i><em>{{ c.ok_pct }}%</em></div>{% endfor %}
+    </div>
   </section>
 
   <section id="slicing">

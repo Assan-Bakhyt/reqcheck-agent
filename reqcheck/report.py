@@ -118,6 +118,16 @@ def build_report(out_md: str | Path, passport: dict, doc: Document, cards: list[
         "unchecked": sum(1 for r in rows if r["error"]),
         "questions_defect": len(q_defect), "questions_gap": len(q_gap),
     }
+    # готовность: требование готово к разработке, если на нём нет критичных и высоких замечаний
+    checked = [r for r in rows if not r["error"]]
+    ready = [r for r in checked if not r["worst"] or SEV_ORDER[r["worst"]] > 1]
+    summary["ready"] = len(ready)
+    summary["ready_pct"] = round(100 * len(ready) / len(checked)) if checked else 0
+    summary["criteria_stats"] = [
+        {"name": n, "short": CRIT_SHORT[i],
+         "violated": sum(1 for r in checked if n in r["marks"]),
+         "ok_pct": round(100 * sum(1 for r in checked if n not in r["marks"]) / len(checked)) if checked else 0}
+        for i, n in enumerate(CRITERIA_NAMES)]
 
     ctx = {"p": passport, "doc": doc, "cards": cards, "rows": rows, "final": final,
            "major_single": [f for f in major if not _is_set_level(f)],

@@ -25,14 +25,14 @@ from .schemas import CRITERIA
 from .segmenter import segment
 
 STEPS = [
-    ("load", "Загрузка", "code", "Секретарь со сканером: переводит файл в текст, где у каждой строки есть номер и раздел."),
-    ("segment", "Нарезка", "ai", "Делопроизводитель: заводит на каждое требование карточку с номером, цитатой и местом."),
-    ("lint", "Линтер", "code", "Корректор со словарём: подчёркивает то, что ловится простыми правилами. Сам ничего не удаляет."),
-    ("single", "ИИ: каждое отдельно", "ai", "Рецензент: проверяет каждую карточку по 9 критериям ISO 29148."),
-    ("set", "ИИ: всё вместе", "ai", "Эксперт по согласованности: кладёт все карточки на стол и ищет, где они спорят и чего не хватает. Работает одновременно с шагом 4."),
-    ("critic", "Критик", "mix", "Отдел контроля качества: пропускает в отчёт только то, что доказано цитатой."),
-    ("questions", "Вопросы", "ai", "Аналитик: готовит закрытые вопросы автору ТЗ с вариантами ответа, по дефектам и по пробелам."),
-    ("report", "Отчёт", "code", "Верстальщик: собирает всё в report.md и report.html по шаблону из ТЗ."),
+    ("load", "Загрузка", "code", "Загрузчик (код, без ИИ): переводит файл в текст, где у каждой строки есть номер и раздел."),
+    ("segment", "Нарезка", "ai", "Аналитик-нарезчик: заводит на каждое требование карточку с номером, цитатой и местом. Код проверяет, что цитата дословно есть в документе."),
+    ("lint", "Линтер", "code", "Линтер (код, без ИИ): ловит то, что видно простыми правилами (заглушки, пустые разделы, GET для изменения, коды ответа), и подсказывает рецензентам подозрительные слова."),
+    ("single", "ИИ: каждое отдельно", "ai", "Рецензент требований: проверяет каждую карточку по 9 критериям ISO 29148 (п. 5.2.5), по запросу на карточку."),
+    ("set", "ИИ: всё вместе", "ai", "Команда экспертов (бизнес-аналитик, QA-инженер, архитектор, специалист по ИБ, методолог) смотрит на набор целиком после шага 4 и ищет противоречия и пробелы между пунктами, каждый в своей зоне."),
+    ("critic", "Критик", "mix", "Модератор ревью: код проверяет цитаты, ИИ склеивает дубли от разных участников, отсеивает ошибки и придирки, выравнивает критичность."),
+    ("questions", "Вопросы", "ai", "Аналитик по работе с заказчиком: готовит закрытые вопросы автору ТЗ с вариантами ответа, по дефектам и по пробелам."),
+    ("report", "Отчёт", "code", "Отчёт (код, без ИИ): собирает всё в report.md, report.html и report.json по структуре из ТЗ."),
 ]
 STATS_KEY = {"segment": "segment", "single": "single", "set": "set", "critic": "critic", "questions": "questions"}
 
@@ -89,6 +89,8 @@ class Job:
     finished: float | None = None
     stats: dict | None = None
     transcript: Any = field(default=None, repr=False)  # журнал запросов к ИИ (llm.Transcript)
+    llm: Any = field(default=None, repr=False)  # клиент модели: нужен для правок по ответам автора
+    ctx: dict | None = field(default=None, repr=False)  # документ, карточки, замечания, вопросы
     lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
     def to_dict(self, full: bool = True) -> dict:
@@ -122,6 +124,7 @@ def run_pipeline(job: Job, input_path: str | Path, llm, settings: Settings | Non
                  printer=None) -> Job:
     stats: Stats = llm.stats
     job.transcript = stats.transcript
+    job.llm = llm
     workers = settings.max_workers if settings else 8
     steps = {s.key: s for s in job.steps}
     job.status = "running"
@@ -188,26 +191,10 @@ def run_pipeline(job: Job, input_path: str | Path, llm, settings: Settings | Non
         finish("lint", {"findings": lint_findings, "hints": hints},
                f"+{len(lint_findings)} замечаний, {len(hints)} подсказок для ИИ")
 
-        # 4 и 5 идут одновременно: обоим нужны только карточки и находки линтера
+        # 4. Каждое требование отдельно
         current = "single"
-        tasks = HYBRID_ROLES if job.mode == "hybrid" else PIPELINE_CHECKS
         start("single", {"cards": len(cards), "criteria": [{"name": n, "about": a} for n, a in CRITERIA],
                          "hints": hints, "workers": workers})
-        start("set", {"mode": "гибрид: роли-эксперты" if job.mode == "hybrid" else "пайплайн: тематические проверки",
-                      "tasks": [{"name": k, "focus": v} for k, v in tasks.items()],
-                      "known_findings": len(lint_findings), "cards": len(cards),
-                      "parallel": "идёт одновременно с шагом 4"})
-        set_box: dict = {}
-
-        def run_set():
-            try:
-                set_box["res"] = check_set(doc, cards, lint_findings, llm, mode=job.mode, workers=workers,
-                                           progress=progress_of("set"))
-            except Exception as e:  # noqa: BLE001
-                set_box["err"] = e
-
-        set_thread = threading.Thread(target=run_set, daemon=True)
-        set_thread.start()
         per_card, single_findings = check_each(doc, cards, hints, llm, workers=workers,
                                                progress=progress_of("single"))
         errors = sum(1 for r in per_card if r.get("error"))
@@ -215,15 +202,19 @@ def run_pipeline(job: Job, input_path: str | Path, llm, settings: Settings | Non
                f"+{len(single_findings)} замечаний по {len(cards)} карточкам" +
                (f", {errors} не проверено" if errors else ""))
 
+        # 5. Набор целиком: ждёт шаг 4 и видит его находки, чтобы не повторять их и искать проблемы МЕЖДУ пунктами
         current = "set"
-        set_thread.join()
-        if "err" in set_box:
-            raise set_box["err"]
-        per_task, set_findings = set_box["res"]
+        tasks = HYBRID_ROLES if job.mode == "hybrid" else PIPELINE_CHECKS
+        known = lint_findings + single_findings
+        start("set", {"mode": "гибрид: команда экспертов" if job.mode == "hybrid" else "пайплайн: тематические проверки",
+                      "tasks": [{"name": k, "focus": v} for k, v in tasks.items()],
+                      "known_findings": len(known), "cards": len(cards)})
+        per_task, set_findings = check_set(doc, cards, known, llm, mode=job.mode, workers=workers,
+                                           progress=progress_of("set"))
         failed_tasks = [t["check"] for t in per_task if t.get("error")]
         finish("set", {"tasks": per_task, "findings": set_findings},
                f"+{len(set_findings)} замечаний от {len(tasks) - len(failed_tasks)} из {len(tasks)} " +
-               ("ролей" if job.mode == "hybrid" else "проверок") +
+               ("экспертов" if job.mode == "hybrid" else "проверок") +
                (f", упали: {', '.join(failed_tasks)}" if failed_tasks else ""))
 
         # 6. Критик
@@ -266,7 +257,7 @@ def run_pipeline(job: Job, input_path: str | Path, llm, settings: Settings | Non
         passport = {
             "document": doc.title, "file": job.doc_name, "date": datetime.now().strftime("%d.%m.%Y %H:%M"),
             "model": llm.model_name, "provider": settings.provider if settings and not llm.is_demo else "нет",
-            "agent": agent_version(), "mode": "гибрид (роли-эксперты)" if job.mode == "hybrid" else "пайплайн",
+            "agent": agent_version(), "mode": ("гибрид: команда экспертов (бизнес-аналитик, QA-инженер, системный архитектор, специалист по ИБ, методолог требований)") if job.mode == "hybrid" else "пайплайн: тематические проверки",
             "duration": round(job.finished - job.started, 1), "llm_calls": job.stats["calls"],
             "tokens": job.stats["prompt_tokens"] + job.stats["completion_tokens"], "demo": llm.is_demo,
             "failed_calls": job.stats.get("failed", 0), "cached_calls": job.stats.get("cached", 0),
@@ -274,6 +265,7 @@ def run_pipeline(job: Job, input_path: str | Path, llm, settings: Settings | Non
             "settings": (f"температура {settings.temperature}, seed {settings.seed}, рассуждения "
                          f"{settings.reasoning}" if settings and not llm.is_demo else ""),
         }
+        job.ctx = {"doc": doc, "cards": cards, "final": final, "questions": questions}
         files = build_report(job.out_md, passport, doc, cards, per_card, final, questions, crit["dropped"],
                              per_task)
         job.result = {"verdict": files["verdict"], "summary": files["summary"], "files": files["paths"],

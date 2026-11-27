@@ -11,7 +11,7 @@ import re
 import time
 
 from .llm import Stats
-from .schemas import (CRITERIA_NAMES, CriticResult, MergeResult, QuestionsResult, SegmentResult, SetResult,
+from .schemas import (CRITERIA_NAMES, CriticResult, MergeResult, QuestionsResult, RevisionResult, SegmentResult, SetResult,
                       SingleCheck)
 
 TYPE_BY_HEAD = [
@@ -43,15 +43,17 @@ class DemoLLM:
         self.delay = delay
         self.rng = random.Random(42)
 
-    def ask_json(self, step, system, user, schema, max_tokens=4000, label=""):
+    def ask_json(self, step, system, user, schema, max_tokens=4000, label="", agent=""):
         rec = self.stats.transcript.open(step, label, self.model_name,
                                          [{"role": "system", "content": system}, {"role": "user", "content": user}],
-                                         max_tokens, {"temperature": 0, "demo": True})
+                                         max_tokens, {"temperature": 0, "demo": True}, agent)
         time.sleep(self.rng.uniform(*self.delay))
         if schema is SegmentResult:
             obj = self._segment(user)
         elif schema is SingleCheck:
             obj = self._single(user)
+        elif schema is RevisionResult:
+            obj = self._revise(user)
         elif schema is SetResult:
             obj = self._set(user)
         elif schema is CriticResult:
@@ -138,10 +140,10 @@ class DemoLLM:
 
     # --- шаг 5 ---
     def _set(self, user: str) -> SetResult:
-        check = (re.search(r"ПРОВЕРКА: (.+)$", user, re.M) or [None, ""])[1].strip()
+        check = (re.search(r"(?:ПРОВЕРКА|ЭКСПЕРТ): (.+)$", user, re.M) or [None, ""])[1].strip()
         cards = re.findall(r"^(REQ-\d+) \| (.+?) \| (.+?) \| L(\d+) \| «(.*)»$", user, re.M)
         out = []
-        if check in ("противоречия", "бизнес-аналитик"):
+        if check in ("противоречия", "Ведущий бизнес-аналитик"):
             a = next((c for c in cards if "дате совершения" in c[4]), None)
             b = next((c for c in cards if "Провести" in c[4] and "феврал" in c[4].lower()), None)
             if a and b:
@@ -150,7 +152,7 @@ class DemoLLM:
                             "problem": "[демо] Месяц по дате совершения покупки, а критерий приёмки ждёт рост "
                                        "февральского счётчика для покупки 31 января.",
                             "fix": "[демо] Выбрать одну дату и привести к ней оба пункта."})
-        if check in ("приёмка и трассируемость", "тестировщик"):
+        if check in ("приёмка и трассируемость", "QA-инженер"):
             func = [c for c in cards if c[2] == "функциональное"]
             acc = [c for c in cards if c[2].startswith("критерий")]
             if func and len(acc) < len(func):
@@ -187,3 +189,16 @@ class DemoLLM:
                 "options": ["[демо] Вариант А", "[демо] Вариант Б"], "why": "[демо] документ об этом молчит"}
                for topic, q in gaps[:5]]
         return QuestionsResult.model_validate({"questions": qs})
+
+    # --- правки по ответам ---
+    def _revise(self, user: str) -> RevisionResult:
+        qa = re.findall(r"^(В\d+) \| замечания: (.*?) \| требования: (.*?)\n  Вопрос: (.*)\n  Ответ автора: (.*)$",
+                        user, re.M)
+        items = []
+        for qid, to, reqs, q, a in qa:
+            req = next((r.strip() for r in reqs.split(",") if r.strip().startswith("REQ-")), "")
+            items.append({"req_id": req, "section": "" if req else "Критерии приёмки",
+                          "after": f"[демо] Требование переписано по ответу «{a}».",
+                          "closes": [t.strip() for t in to.split(",") if t.strip().startswith("Д-")],
+                          "questions": [qid], "note": "[демо] правка по ответу автора"})
+        return RevisionResult.model_validate({"items": items})
